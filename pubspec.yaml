@@ -1,0 +1,31 @@
+name: tweaxy
+description: "人大附中论坛 (RDFZ Forum) — reconstructed from release APK 0.2.0 (versionCode 3). See RECOVERY_NOTES.md."
+publish_to: 'none'
+
+# APK: versionName 0.2.0, versionCode 3.
+# The APK file name says "0.2.0_1" but the manifest versionCode is 3.
+version: 0.2.0+3
+
+environment:
+  sdk: ^3.8.1
+
+# The release build links no third-party Dart packages (only flutter and its
+# own transitive deps: material_color_utilities, vector_math, characters, collection).
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - LICENSE
+    - assets/campus.jpg
+    - assets/fonts/icons.ttf
+  fonts:
+    - family: TwitterIcon
+      fonts:
+        - asset: assets/fonts/icons.ttf
