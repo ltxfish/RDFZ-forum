@@ -1,0 +1,23 @@
+name: build-apk
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q rdfz-full.zip -d build_src
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: subosito/flutter-action@v2
+        with: { flutter-version: '3.32.8' }
+      # 没有原签名钥匙时临时生成一把
+      - run: |
+          mkdir -p keys
+          [ -f keys/debug.keystore ] || keytool -genkeypair -keystore keys/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug"
+      - run: flutter build apk --release --target-platform android-arm64
+        working-directory: build_src
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rdfz-forum-apk
+          path: build_src/build/app/outputs/flutter-apk/app-release.apk
