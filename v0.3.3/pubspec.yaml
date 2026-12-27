@@ -1,0 +1,27 @@
+name: tweaxy
+description: "人大附中论坛 (RDFZ Forum) 0.3.3 — campus forum rebuild on TweaXy/cross-platform (MIT)."
+publish_to: 'none'
+
+# 0.3.2 / versionCode 6 (installs over 0.3.1 = 5, 0.3.0 = 4, 0.2.0 rebuild = 3).
+version: 0.3.3+9
+
+environment:
+  sdk: ^3.8.1
+
+# Local video decoding uses the official Flutter first-party plugin.
+dependencies:
+  flutter:
+    sdk: flutter
+  video_player: 2.10.0
+  # The newer 2.8.15 implementation requires a newer Android Gradle toolchain.
+  video_player_android: 2.8.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - LICENSE
+    - assets/campus.jpg

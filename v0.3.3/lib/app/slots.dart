@@ -1,0 +1,1416 @@
+import 'package:tweaxy/profile/profile_image.dart';
+import 'package:tweaxy/profile/local_profile_editor.dart';
+import 'dart:async';
+import 'package:tweaxy/widgets/x_icons.dart';
+// Shell slots wired to the real parts (MIGRATION.md §3).
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'
+    show ValueListenable, setEquals, listEquals;
+
+import 'package:tweaxy/app/adapters.dart';
+import 'package:tweaxy/app/forum_scope.dart';
+import 'package:tweaxy/app/home_shell.dart';
+import 'package:tweaxy/app/media.dart';
+import 'package:tweaxy/app/routes.dart';
+import 'package:tweaxy/components/home/tabs_header.dart';
+import 'package:tweaxy/compose_detail/compose_screen.dart';
+import 'package:tweaxy/compose_detail/post_detail_screen.dart';
+import 'package:tweaxy/data/models.dart';
+import 'package:tweaxy/direct_messages/direct_messages.dart';
+import 'package:tweaxy/data/campus_restrictions.dart';
+import 'package:tweaxy/follow/follow_lists.dart';
+import 'package:tweaxy/pages/groups_bookmarks.dart';
+import 'package:tweaxy/search_profile/profile_page.dart';
+import 'package:tweaxy/search_profile/search_page.dart';
+import 'package:tweaxy/settings/settings_privacy.dart';
+import 'package:tweaxy/theme/x_theme.dart';
+import 'package:tweaxy/widgets/x_bottom_nav.dart';
+import 'package:tweaxy/widgets/x_home_scaffold.dart';
+import 'package:tweaxy/widgets/x_image_viewer.dart';
+import 'package:tweaxy/widgets/motion/refresh_motion.dart';
+import 'package:tweaxy/widgets/motion/pull_motion_scope.dart';
+import 'package:tweaxy/widgets/motion/feed_arrival.dart';
+import 'package:tweaxy/widgets/motion/scene_motion.dart';
+import 'package:tweaxy/widgets/motion/shell_motion.dart';
+
+final _groupsAdapters = Expando<ForumGroupsAdapter>();
+ForumGroupsAdapter groupsStore(ForumStore s) =>
+    _groupsAdapters[s] ??= ForumGroupsAdapter(s);
+
+class Slots {
+  Slots._();
+
+  // ---- shell chrome -------------------------------------------------------
+
+  /// Full nav (own frosted bar) for the non-home tabs.
+  static Widget bottomNav(
+    BuildContext c, {
+    required int currentIndex,
+    required ValueChanged<int> onTap,
+  }) => XBottomNav(
+    currentIndex: currentIndex,
+    onTap: onTap,
+    onReselect: onTap,
+    onCompose: () => openCompose(c, board: '本班级'),
+  );
+
+  /// X blue round compose button.
+  static Widget? fab(BuildContext c, {required int tabIndex}) =>
+      tabIndex == HomeShell.home || tabIndex == HomeShell.profile
+      ? const XFab()
+      : null;
+
+  static Widget? drawer(
+    BuildContext c, {
+    required ValueChanged<int> onSelectTab,
+  }) => _Drawer(onSelectTab: onSelectTab);
+
+  // ---- tabs ---------------------------------------------------------------
+
+  static Widget homeTab(
+    BuildContext c, {
+    required TabReselect reselect,
+    required VoidCallback onOpenDrawer,
+    required Widget bottomNav,
+    Widget? fab,
+    required ValueChanged<int> onSelectTab,
+  }) => _HomeTab(
+    reselect: reselect,
+    onOpenDrawer: onOpenDrawer,
+    onSelectTab: onSelectTab,
+  );
+
+  static Widget searchTab(
+    BuildContext c, {
+    required TabReselect reselect,
+    required VoidCallback onOpenDrawer,
+    required Widget bottomNav,
+  }) => _WithNav(
+    index: HomeShell.search,
+    nav: bottomNav,
+    child: _SearchBody(onAvatarTap: onOpenDrawer),
+  );
+
+  static Widget bookmarksTab(
+    BuildContext c, {
+    required TabReselect reselect,
+    required VoidCallback onOpenDrawer,
+    required Widget bottomNav,
+  }) => _WithNav(
+    index: HomeShell.bookmarks,
+    nav: bottomNav,
+    child: const _BookmarksBody(),
+  );
+
+  static Widget profileTab(
+    BuildContext c, {
+    required TabReselect reselect,
+    required VoidCallback onOpenDrawer,
+    required Widget bottomNav,
+  }) => _WithNav(
+    index: HomeShell.profile,
+    nav: bottomNav,
+    child: const _ProfileBody(handle: null, isTab: true),
+  );
+
+  // ---- pushed pages -------------------------------------------------------
+
+  static Widget composePage(BuildContext c, ComposeArgs a) => ComposeScreen(
+    initialBoard: a.board ?? '本班级',
+    groupId: a.groupId,
+    groupName: _groupName(c, a.groupId),
+  );
+
+  static String? _groupName(BuildContext c, String? id) {
+    if (id == null) return null;
+    for (final g in ForumScope.read(c).groups) {
+      if (g.id == id) return g.name;
+    }
+    return null;
+  }
+
+  static Widget postDetailPage(BuildContext c, PostArgs a) =>
+      PostDetailScreen(postId: a.postId, focusReply: a.focusReply);
+
+  static Widget profilePage(BuildContext c, ProfileArgs a) =>
+      _ProfileBody(handle: a.handle, isTab: false);
+
+  static Widget searchPage(BuildContext c, SearchArgs a) => const _SearchBody();
+
+  static Widget groupsPage(BuildContext c) {
+    final s = ForumScope.read(c);
+    return GroupsPage(
+      store: groupsStore(s),
+      postBuilder: (ctx, p) => opaquePostTile(ctx, s, p),
+      avatarBuilder: (ctx, n, sz) => memberAvatar(ctx, s, n, sz),
+      onCompose: (ctx, gid) => openCompose(ctx, groupId: gid),
+    );
+  }
+
+  static Widget groupDiscoveryPage(BuildContext c) {
+    final s = ForumScope.read(c);
+    return GroupDiscoveryPage(
+      store: groupsStore(s),
+      postBuilder: (ctx, p) => opaquePostTile(ctx, s, p),
+      avatarBuilder: (ctx, n, sz) => memberAvatar(ctx, s, n, sz),
+      onCompose: (ctx, gid) => openCompose(ctx, groupId: gid),
+    );
+  }
+
+  static Widget groupPage(BuildContext c, GroupArgs a) {
+    final s = ForumScope.read(c);
+    return GroupPage(
+      store: groupsStore(s),
+      groupId: a.groupId,
+      postBuilder: (ctx, p) => opaquePostTile(ctx, s, p),
+      avatarBuilder: (ctx, n, sz) => memberAvatar(ctx, s, n, sz),
+      onCompose: (ctx, gid) => openCompose(ctx, groupId: gid),
+    );
+  }
+
+  static Widget groupEditPage(BuildContext c, GroupArgs? a) {
+    final st = groupsStore(ForumScope.read(c));
+    final g = a == null ? null : st.groupFor(a.groupId);
+    if (a != null && (g == null || !g.isOwner)) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('社群不可用')),
+        body: const Center(child: Text('当前无权管理该社群。')),
+      );
+    }
+    return GroupEditor(
+      store: st,
+      group: g,
+      onCreateCommitted: a == null
+          ? (context, group) {
+              final store = ForumScope.read(context);
+              Navigator.of(context).pushReplacement<void, GroupData>(
+                ForumMaterialPageRoute<void>(
+                  builder: (_) => GroupPage(
+                    store: st,
+                    groupId: group.id,
+                    postBuilder: (ctx, p) => opaquePostTile(ctx, store, p),
+                    avatarBuilder: (ctx, n, sz) =>
+                        memberAvatar(ctx, store, n, sz),
+                    onCompose: (ctx, gid) => openCompose(ctx, groupId: gid),
+                    justCreated: true,
+                  ),
+                ),
+                result: group,
+              );
+            }
+          : null,
+    );
+  }
+
+  static Widget bookmarksPage(BuildContext c) {
+    final s = ForumScope.read(c);
+    return BookmarksPage(
+      store: groupsStore(s),
+      postBuilder: (ctx, p) => opaquePostTile(ctx, s, p),
+    );
+  }
+
+  static Widget settingsPage(BuildContext c) => SettingsPrivacyPage(
+    handle: ForumScope.read(c).me.handle.replaceFirst('@', ''),
+    onClearLocalData: () => ForumScope.read(c).resetLocal(),
+    onOpenAccount: () => Navigator.of(c).pushNamed(AppRoutes.profile),
+  );
+
+  static Widget imageViewer(BuildContext c, ImageArgs a) => XImageViewer(
+    images: [
+      for (final s in a.sources) s.startsWith('asset:') ? s.substring(6) : s,
+    ],
+    initialIndex: a.initial,
+  );
+
+  static Widget image(String source, {BoxFit fit = BoxFit.cover}) =>
+      appImage(source, fit: fit);
+}
+
+// =========================================================================
+
+/// Blue compose FAB. Tap → 发帖 directly; long-press → X-style speed dial
+/// (发帖 / 照片 / 创建群组) over a dimmed screen (0.3.1).
+class XFab extends StatelessWidget {
+  const XFab({super.key, this.boardForTap});
+  final String Function()? boardForTap;
+  String get _board => boardForTap?.call() ?? '本班级';
+
+  void _openDial(BuildContext context) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    Navigator.of(context).push(
+      _SpeedDialRoute(
+        fabRect: rect,
+        actions: [
+          _DialAction(
+            '创建群组',
+            Icons.group_add_outlined,
+            (c) => Navigator.pushNamed(c, AppRoutes.groupEdit),
+          ),
+          _DialAction(
+            '照片',
+            Icons.image_outlined,
+            (c) => openCompose(c, board: _board, pickPhoto: true),
+          ),
+          _DialAction(
+            '视频',
+            Icons.videocam_outlined,
+            (c) => openCompose(c, board: _board, pickVideo: true),
+          ),
+          _DialAction('发帖', null, (c) => openCompose(c, board: _board)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '发帖',
+      hint: '长按查看更多',
+      child: SizedBox(
+        width: 56,
+        height: 56,
+        child: Material(
+          color: CampusPalette.of(context).accentFill,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => openCompose(context, board: _board),
+            onLongPress: () => _openDial(context),
+            child: const Center(
+              child: XIcon(XIcons.plus, color: Colors.white, size: 24),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DialAction {
+  const _DialAction(this.label, this.icon, this.run);
+  final String label;
+  final IconData? icon; // null → quill (main 发帖 button)
+  final void Function(BuildContext context) run;
+}
+
+class _SpeedDialRoute extends PopupRoute<void> {
+  _SpeedDialRoute({required this.fabRect, required this.actions});
+  final Rect fabRect;
+  final List<_DialAction> actions;
+
+  @override
+  Color? get barrierColor => const Color(0xB3000000);
+  @override
+  bool get barrierDismissible => true;
+  @override
+  String? get barrierLabel => '关闭';
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 200);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> a,
+    Animation<double> b,
+  ) {
+    final screen = MediaQuery.sizeOf(context);
+    final right = screen.width - fabRect.right;
+    final bottom = screen.height - fabRect.bottom;
+    void go(_DialAction x) {
+      final nav = Navigator.of(context);
+      nav.pop();
+      x.run(nav.context);
+    }
+
+    return Material(
+      type: MaterialType.transparency, // no yellow debug underline on labels
+      child: Stack(
+        children: [
+          for (var i = 0; i < actions.length; i++)
+            Positioned(
+              right: right + (actions[i].icon == null ? 0 : 6),
+              bottom:
+                  bottom +
+                  (actions.length - 1 - i) * 64.0 +
+                  (actions[i].icon == null ? 0 : 4),
+              child: FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.3), end: Offset.zero)
+                      .animate(
+                        CurvedAnimation(parent: a, curve: Curves.easeOutCubic),
+                      ),
+                  child: GestureDetector(
+                    // X: the label is tappable too, not just the circle.
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => go(actions[i]),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          actions[i].label,
+                          style: const TextStyle(
+                            fontFamily: kXFont,
+                            fontFamilyFallback: kXFontFallback,
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Material(
+                          color: actions[i].icon == null
+                              ? CampusPalette.of(context).accentFill
+                              : CampusPalette.of(context).raisedSurface,
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => go(actions[i]),
+                            child: SizedBox.square(
+                              dimension: actions[i].icon == null ? 56 : 44,
+                              child: Center(
+                                child: actions[i].icon == null
+                                    ? const XIcon(
+                                        XIcons.quill,
+                                        color: Colors.white,
+                                        size: 24,
+                                      )
+                                    : Icon(
+                                        actions[i].icon,
+                                        color: CampusPalette.of(context).blue,
+                                        size: 22,
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WithNav extends StatelessWidget {
+  const _WithNav({required this.index, required this.nav, required this.child});
+  final int index;
+  final Widget nav;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final navH = XBottomNav.fullHeight(context);
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: MediaQuery.paddingOf(context).copyWith(bottom: navH),
+            ),
+            child: ShellContentArrival(index: index, child: child),
+          ),
+        ),
+        Positioned(left: 0, right: 0, bottom: 0, child: nav),
+      ],
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({this.size = 32});
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final me = ForumScope.of(context).me;
+    if (me.avatarPath != null) {
+      return ClipOval(
+        child: ProfilePhoto(path: me.avatarPath!, width: size, height: size),
+      );
+    }
+    final p = CampusPalette.of(context);
+    // A missing current-account portrait is a real neutral avatar disc,
+    // not a loose person/tool glyph on either the white or black page.
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: p.background,
+        border: Border.all(color: p.divider, width: .8),
+      ),
+      child: Icon(glyphIcon(me.glyph), size: size * .58, color: p.primaryText),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- home
+
+class _HomeTab extends StatefulWidget {
+  const _HomeTab({
+    required this.reselect,
+    required this.onOpenDrawer,
+    required this.onSelectTab,
+  });
+  final TabReselect reselect;
+  final VoidCallback onOpenDrawer;
+  final ValueChanged<int> onSelectTab;
+
+  @override
+  State<_HomeTab> createState() => _HomeTabState();
+}
+
+class _HomeTabState extends State<_HomeTab>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  Timer? _reviewTick;
+  void _refreshQueue() {
+    if (mounted &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused) {
+      final s = ForumScope.read(context);
+      if (s.loaded) unawaited(s.refreshCampusReviews());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshQueue();
+  }
+
+  TabController? _channelController;
+  TabController get _tabs => _channelController!;
+  Duration? _channelDuration;
+  ForumStore? _channelStore;
+  List<_HomeChannel> _channels = const [];
+  final Map<String, _FeedReadingMemo> _readings = {};
+  final Map<String, ScrollController> _feeds = {};
+  final List<TabController> _retiredTabs = [];
+  final List<ScrollController> _retiredFeeds = [];
+  final GlobalKey<XHomeScaffoldState> _scaffold =
+      GlobalKey<XHomeScaffoldState>();
+
+  List<_HomeChannel> _readChannels(ForumStore s) => [
+    for (final tab in ForumStore.tabs) _HomeChannel(tab, tab),
+    for (final group in s.joinedCommunities)
+      _HomeChannel('community:${group.id}', group.name, groupId: group.id),
+  ];
+
+  _FeedReadingMemo _readingFor(_HomeChannel channel) =>
+      _readings.putIfAbsent(channel.key, _FeedReadingMemo.new);
+  ScrollController _feedFor(_HomeChannel channel) => _feeds.putIfAbsent(
+    channel.key,
+    () => _RestoringFeedScrollController(_readingFor(channel)),
+  );
+
+  void _syncChannels(List<_HomeChannel> next, Duration duration) {
+    final old = _channelController;
+    final selected = old == null || _channels.isEmpty
+        ? '本班级'
+        : _channels[old.index].key;
+    final previousKeys = _channels.map((c) => c.key).toList();
+    final nextKeys = next.map((c) => c.key).toList();
+    final changed = !listEquals(previousKeys, nextKeys);
+    _channels = next;
+    if (old == null || changed || duration != _channelDuration) {
+      final candidate = next.indexWhere((c) => c.key == selected);
+      _channelController = TabController(
+        length: next.length,
+        initialIndex: candidate >= 0
+            ? candidate
+            : next.indexWhere((c) => c.key == '本班级'),
+        vsync: this,
+        animationDuration: duration,
+      );
+      _channelDuration = duration;
+      if (old != null) _retiredTabs.add(old);
+    }
+    // A departed/deleted group's memo cannot keep private row IDs. Its
+    // ScrollPosition may still be detaching from the previous frame.
+    final gone = _feeds.keys.where((key) => !nextKeys.contains(key)).toList();
+    for (final key in gone) {
+      _readings.remove(key);
+      _retiredFeeds.add(_feeds.remove(key)!);
+    }
+    if (_retiredTabs.isNotEmpty || _retiredFeeds.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _disposeRetired();
+      });
+    }
+  }
+
+  void _disposeRetired() {
+    for (final t in _retiredTabs) {
+      t.dispose();
+    }
+    for (final f in _retiredFeeds) {
+      f.dispose();
+    }
+    _retiredTabs.clear();
+    _retiredFeeds.clear();
+  }
+
+  bool _sameChannels(List<_HomeChannel> next) {
+    if (_channels.length != next.length) return false;
+    for (var i = 0; i < next.length; i++) {
+      if (_channels[i].key != next[i].key ||
+          _channels[i].label != next[i].label)
+        return false;
+    }
+    return true;
+  }
+
+  // Observe the tiny membership/title projection, not every feed reaction.
+  // Retained feeds themselves still use their existing gated subscriptions.
+  void _communityChannelsChanged() {
+    if (!mounted || _channelStore == null) return;
+    final next = _readChannels(_channelStore!);
+    if (_sameChannels(next)) return;
+    setState(() => _syncChannels(next, _channelDuration ?? SceneMotion.tab));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final store = ForumScope.read(context);
+    if (!identical(store, _channelStore)) {
+      _channelStore?.removeListener(_communityChannelsChanged);
+      _channelStore = store;
+      store.addListener(_communityChannelsChanged);
+    }
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : SceneMotion.tab;
+    final next = _readChannels(store);
+    if (_channelController == null ||
+        duration != _channelDuration ||
+        !_sameChannels(next)) {
+      _syncChannels(next, duration);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.reselect.addListener(_toTop);
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshQueue());
+    _reviewTick = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _refreshQueue(),
+    );
+  }
+
+  void _chooseCurrentChannel(String key) {
+    if (!mounted) return;
+    final i = _channels.indexWhere((c) => c.key == key);
+    if (i < 0) return;
+    final id = _channels[i].groupId;
+    if (id != null && !(_channelStore?.canReadGroupId(id) ?? false)) return;
+    _tabs.animateTo(i);
+  }
+
+  /// Logo tap / home reselect: bars come back and the feed returns to top.
+  void _toTop() {
+    final st = _scaffold.currentState;
+    st?.showBars();
+    unawaited(
+      ScrollToTop.animate(
+        _feedFor(_channels[_tabs.index]),
+        reduced: MediaQuery.disableAnimationsOf(context),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _reviewTick?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    widget.reselect.removeListener(_toTop);
+    _channelStore?.removeListener(_communityChannelsChanged);
+    _channelController?.dispose();
+    _disposeRetired();
+    for (final controller in _feeds.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.read(context);
+    return XHomeScaffold(
+      key: _scaffold,
+      controller: _feedFor(_channels[_tabs.index]),
+      header: XHomeHeader(
+        avatar: const _Avatar(),
+        onAvatarTap: widget.onOpenDrawer,
+        onMarkTap: _toTop,
+        onSearchTap: () => widget.onSelectTab(HomeShell.search),
+      ),
+      tabBar: XHomeTabBar(
+        controller: _tabs,
+        tabs: [for (final c in _channels) c.label],
+        tabIds: [for (final c in _channels) c.key],
+        groupTabIds: {
+          for (final c in _channels)
+            if (c.groupId != null) c.key,
+        },
+        showDivider: false,
+        allChannels: true,
+        onChannelIdTap: _chooseCurrentChannel,
+        onAddTap: () {
+          if (mounted) Navigator.pushNamed(context, AppRoutes.groups);
+        },
+      ),
+      bottomNav: XBottomNav(
+        bare: true,
+        currentIndex: HomeShell.home,
+        onTap: widget.onSelectTab,
+        onReselect: (_) => _toTop(),
+        onCompose: () {
+          final selected = _channels[_tabs.index];
+          final id = selected.groupId;
+          if (id != null) {
+            if (s.canReadGroupId(id)) openCompose(context, groupId: id);
+            return;
+          }
+          final board = ForumStore.boards.contains(selected.key)
+              ? selected.key
+              : '本班级';
+          openCompose(context, board: board);
+        },
+      ),
+      body: (ctx, controller, pad) => ShellContentArrival(
+        index: HomeShell.home,
+        child: TabBarView(
+          controller: _tabs,
+          children: [
+            for (var i = 0; i < _channels.length; i++)
+              XPullToRefresh(
+                key: ValueKey('channel-page-${_channels[i].key}'),
+                topInset: pad.top,
+                // Same real local refresh authority. Group membership, not
+                // its visible label or position, decides what can be read.
+                onRefresh: () =>
+                    s.refreshCampusReviews(reportUnavailable: true),
+                child: _Feed(
+                  key: _channels[i].key == '本班级'
+                      ? const Key('feed')
+                      : PageStorageKey('feed-${_channels[i].key}'),
+                  channel: _channels[i].key,
+                  groupId: _channels[i].groupId,
+                  channelIndex: i,
+                  channels: _tabs,
+                  controller: _feedFor(_channels[i]),
+                  reading: _readingFor(_channels[i]),
+                  padding: pad,
+                  headerProgress: _scaffold.currentState?.progress,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Stable destination identity is distinct from display name. A private
+/// group called "全校" cannot accidentally select public posts or compose there.
+class _HomeChannel {
+  const _HomeChannel(this.key, this.label, {this.groupId});
+  final String key, label;
+  final String? groupId;
+}
+
+/// Channel-local reading state survives TabBarView's lazy disposal. Store
+/// only the prior authorized list identities and actual scroll coordinate,
+/// not retained post bodies/widgets or an always-live video/gesture tree.
+class _FeedReadingMemo {
+  ForumStore? store;
+  List<String> visibleIds = const [];
+  double pixels = 0;
+  // One non-persisted timestamp watermark, not old identities or content.
+  // A record that was already shown and is later restored cannot replay
+  // the fresh-arrival cue after a deletion, rollback or authorization change.
+  int newestObservedAt = 0;
+  // Only the Following channel uses these transient stable IDs, so changing
+  // a subscription cannot masquerade as a newly published post.
+  Set<String> followedIds = const {};
+}
+
+/// A retained ScrollController can create multiple ScrollPositions across
+/// distant tab visits. Its initial offset must reflect the reader's last
+/// real coordinate, not the constructor's default zero or a stale storage
+/// key. Flutter still clamps to the new content bounds after authorization.
+class _RestoringFeedScrollController extends ScrollController {
+  _RestoringFeedScrollController(this.reading) : super(keepScrollOffset: false);
+  final _FeedReadingMemo reading;
+
+  @override
+  double get initialScrollOffset => reading.pixels;
+}
+
+class _Feed extends StatefulWidget {
+  const _Feed({
+    super.key,
+    required this.channel,
+    this.groupId,
+    required this.channelIndex,
+    required this.channels,
+    this.controller,
+    required this.padding,
+    required this.reading,
+    this.headerProgress,
+  });
+  final String channel;
+  final String? groupId;
+  final int channelIndex;
+  final TabController channels;
+  final ScrollController? controller;
+  final EdgeInsets padding;
+  final _FeedReadingMemo reading;
+  final ValueListenable<double>? headerProgress;
+
+  @override
+  State<_Feed> createState() => _FeedState();
+}
+
+class _FeedState extends State<_Feed>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  ForumStore? _lastStore;
+  String? _lastChannel;
+  ScrollController? _lastController;
+  EdgeInsets? _lastPadding;
+  List<Post> _lastShape = const [];
+  Widget? _list;
+  Widget? _frame;
+  int _pending = 0;
+  FeedArrivalClock? _arrivals;
+  bool _routeAllowsArrival = false;
+  bool _observedVisible = false;
+
+  bool get _channelResting {
+    final tabs = widget.channels;
+    return tabs.index == widget.channelIndex &&
+        !tabs.indexIsChanging &&
+        ((tabs.animation?.value ?? tabs.index.toDouble()) - widget.channelIndex)
+                .abs() <
+            .001;
+  }
+
+  bool get _visibleForArrival {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return _routeAllowsArrival &&
+        _channelResting &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
+
+  // Merely becoming current never plays a cue. We may observe subsequent
+  // live additions if the already displayed records are still authoritative;
+  // otherwise the first reactivation build establishes a silent baseline.
+  List<Post> _authorizedFeed(ForumStore store) {
+    final id = widget.groupId;
+    if (id == null) return store.feedFor(widget.channel);
+    if (!store.canReadGroupId(id)) return const [];
+    final group = store.communityById(id);
+    return group == null ? const [] : store.inGroup(group);
+  }
+
+  void _observeVisibility() {
+    if (!_visibleForArrival) {
+      _observedVisible = false;
+      _arrivals?.cancel();
+      return;
+    }
+    if (_observedVisible || _lastStore == null) return;
+    _observedVisible = _sameShape(_authorizedFeed(_lastStore!));
+  }
+
+  void _channelsMoved() => _observeVisibility();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _routeAllowsArrival =
+        TickerMode.of(context) &&
+        !MediaQuery.disableAnimationsOf(context) &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    _observeVisibility();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _observeVisibility();
+  }
+
+  // Only an actual same-snapshot suffix of live object identities is a
+  // prepend. Reorder, deletion, replacement or other shape changes cannot
+  // be animated as a fresh record.
+  int _livePrependCount(List<Post> posts) {
+    if (_list == null || posts.length <= _lastShape.length) return 0;
+    final count = posts.length - _lastShape.length;
+    for (var i = 0; i < _lastShape.length; i++) {
+      if (!identical(_lastShape[i], posts[count + i]) ||
+          _lastShape[i].id != posts[count + i].id) {
+        return 0;
+      }
+    }
+    return count;
+  }
+
+  // Only new leading posts can be staged. If anything is removed, hidden,
+  // reauthorized, reordered, or a store switches, update the actual feed
+  // immediately rather than retaining an unauthorized snapshot.
+  bool _sameShape(List<Post> posts) {
+    if (_lastShape.length != posts.length) return false;
+    for (var i = 0; i < posts.length; i++) {
+      if (!identical(_lastShape[i], posts[i])) return false;
+    }
+    return true;
+  }
+
+  bool get _atTop {
+    final c = widget.controller;
+    if (c == null ||
+        c.positions.length != 1 ||
+        !c.position.hasPixels ||
+        !c.position.hasContentDimensions) {
+      // During remount the ScrollPosition does not exist yet, but a distant
+      // reader must still stage new arrivals before the first layout.
+      return widget.reading.pixels <= 1;
+    }
+    return c.position.pixels <= c.position.minScrollExtent + 1;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.addListener(_arrivedTop);
+    widget.channels.addListener(_channelsMoved);
+    widget.channels.animation?.addListener(_channelsMoved);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didUpdateWidget(covariant _Feed old) {
+    super.didUpdateWidget(old);
+    if (old.channels != widget.channels) {
+      old.channels.removeListener(_channelsMoved);
+      old.channels.animation?.removeListener(_channelsMoved);
+      widget.channels.addListener(_channelsMoved);
+      widget.channels.animation?.addListener(_channelsMoved);
+      _observedVisible = false;
+      _arrivals?.cancel();
+    }
+    if (old.controller != widget.controller) {
+      old.controller?.removeListener(_arrivedTop);
+      widget.controller?.addListener(_arrivedTop);
+      _pending = 0;
+      _observedVisible = false;
+      _arrivals?.cancel();
+    }
+  }
+
+  void _arrivedTop() {
+    final c = widget.controller;
+    if (c != null &&
+        c.positions.length == 1 &&
+        c.position.hasPixels &&
+        c.position.hasContentDimensions) {
+      final position = c.position;
+      widget.reading.pixels = position.pixels.clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+    }
+    if (!_atTop) _arrivals?.cancel();
+    if (_pending == 0 || !_atTop || !mounted) return;
+    setState(() {
+      _pending = 0;
+      _frame = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller?.removeListener(_arrivedTop);
+    widget.channels.removeListener(_channelsMoved);
+    widget.channels.animation?.removeListener(_channelsMoved);
+    WidgetsBinding.instance.removeObserver(this);
+    _arrivals?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.of(context);
+    final all = _authorizedFeed(s);
+    if (widget.channel == '正在关注') {
+      final sameStore = identical(widget.reading.store, s);
+      final changed = !setEquals(widget.reading.followedIds, s.following);
+      if (!sameStore || changed) {
+        widget.reading.followedIds = Set.unmodifiable(s.following);
+      }
+      if (sameStore && changed) {
+        _arrivals?.cancel();
+        // This includes existing rows staged above a reading anchor. Their
+        // eventual merge must also remain silent; they were not published now.
+        for (final p in all) {
+          if (p.at > widget.reading.newestObservedAt) {
+            widget.reading.newestObservedAt = p.at;
+          }
+        }
+      }
+    }
+    final visible = _visibleForArrival;
+    final wasVisible = _observedVisible;
+    _observedVisible = visible;
+    final sameContext =
+        _lastStore == s &&
+        _lastChannel == widget.channel &&
+        _lastController == widget.controller;
+    // On a distant channel return _lastShape is empty because its widgets
+    // were disposed. A channel's memo preserves just IDs, never content.
+    final priorIds = identical(widget.reading.store, s)
+        ? widget.reading.visibleIds
+        : const <String>[];
+    var posts = all;
+    var pending = 0;
+    if (!_atTop && priorIds.isNotEmpty && all.length > priorIds.length) {
+      final count = all.length - priorIds.length;
+      var purePrepend = true;
+      for (var j = 0; j < priorIds.length; j++) {
+        if (priorIds[j] != all[count + j].id) {
+          purePrepend = false;
+          break;
+        }
+      }
+      if (purePrepend) {
+        // The reader's authorized content/order and actual coordinate stay
+        // stable even if the whole page was unloaded. A deletion/reorder
+        // always uses all (the newly authorized list) immediately.
+        posts = all.sublist(count);
+        pending = count;
+      }
+    }
+    final previousPending = _pending;
+    _pending = pending;
+    final sameList =
+        sameContext &&
+        _lastPadding == widget.padding &&
+        _sameShape(posts) &&
+        _list != null;
+    if (sameList && previousPending == pending && _frame != null) {
+      return _frame!;
+    }
+    final scope = PullMotionScope.scopeOf(context);
+    final physics = PullPocketPhysics(
+      parent: const AlwaysScrollableScrollPhysics(),
+      consumeReverse: scope?.consumeReverse,
+    );
+    if (!sameList) {
+      final priorWatermark = identical(widget.reading.store, s)
+          ? widget.reading.newestObservedAt
+          : 0;
+      final prepend = sameContext ? _livePrependCount(posts) : 0;
+      final sameShape = sameContext && _sameShape(posts);
+      if (!sameContext || (!sameShape && prepend == 0)) {
+        _arrivals?.cancel();
+      }
+      if (prepend > 0 && visible && wasVisible && _atTop) {
+        // Old records restored after an authorization change/rollback have
+        // their original creation time and must not replay as new ones.
+        final newlyVisible = posts
+            .take(prepend)
+            .where((p) => p.at > priorWatermark)
+            .map((p) => p.id)
+            .take(FeedArrivalClock.maxActive)
+            .toList(growable: false);
+        if (newlyVisible.isNotEmpty) {
+          (_arrivals ??= FeedArrivalClock(this)).announce(newlyVisible);
+        }
+      }
+      _lastStore = s;
+      _lastChannel = widget.channel;
+      _lastController = widget.controller;
+      _lastPadding = widget.padding;
+      _lastShape = List.unmodifiable(posts);
+      widget.reading.store = s;
+      widget.reading.visibleIds = List.unmodifiable(posts.map((p) => p.id));
+      // Do not count staged or hidden rows as observed. The timestamp is
+      // monotonic across disposal, but is cleared for a different store.
+      var newest = priorWatermark;
+      for (final post in posts) {
+        if (post.at > newest) newest = post.at;
+      }
+      widget.reading.newestObservedAt = newest;
+      if (posts.isEmpty) {
+        _list = ListView(
+          controller: widget.controller,
+          padding: widget.padding,
+          physics: physics,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 48, 32, 0),
+              child: Text(
+                widget.channel == '正在关注'
+                    ? '关注同学后，就能在这里看到他们的公开动态。'
+                    : '还没有帖子，写第一条动态吧。',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: kXFont,
+                  fontFamilyFallback: kXFontFallback,
+                  color: CampusPalette.of(context).secondaryText,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            if (widget.channel == '正在关注')
+              Center(
+                child: FollowDiscoverButton(
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.search),
+                ),
+              ),
+          ],
+        );
+      } else {
+        final indexes = <String, int>{
+          for (var i = 0; i < posts.length; i++) 'post-${posts[i].id}': i,
+        };
+        _list = ListView.builder(
+          controller: widget.controller,
+          padding: widget.padding,
+          physics: physics,
+          findChildIndexCallback: (key) =>
+              key is ValueKey<String> ? indexes[key.value] : null,
+          itemCount: posts.length,
+          itemBuilder: (ctx, i) => postTileFor(
+            ctx,
+            s,
+            posts[i],
+            arrivalSignal: _arrivals?.signalFor(posts[i].id),
+            onAuthor: () => Navigator.pushNamed(
+              ctx,
+              AppRoutes.profile,
+              arguments: ProfileArgs(handle: s.user(posts[i].authorId).id),
+            ),
+          ),
+        );
+      }
+    }
+    return _frame = Stack(
+      fit: StackFit.expand,
+      children: [
+        _list!,
+        NewPostsPill(
+          visible: pending > 0,
+          label: '$pending 条新动态',
+          top: widget.padding.top,
+          headerProgress: widget.headerProgress,
+          onTap: () {
+            final c = widget.controller;
+            if (c != null)
+              unawaited(
+                ScrollToTop.animate(
+                  c,
+                  reduced: MediaQuery.disableAnimationsOf(context),
+                ),
+              );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------- search
+
+class _SearchBody extends StatelessWidget {
+  const _SearchBody({this.onAvatarTap});
+  final VoidCallback? onAvatarTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.of(context);
+    return XSearchPage(
+      posts: [for (final p in s.feed) toSp(s, p)],
+      people: [
+        for (final u in s.users.values)
+          if (!u.isMe) toSpPerson(s, u),
+      ],
+      groups: [for (final g in s.discoverableCommunities) toSpGroup(s, g)],
+      avatar: const _Avatar(),
+      onAvatarTap: onAvatarTap,
+      onSettingsTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+      postBuilder: (ctx, sp) => spPostTile(ctx, s, sp),
+      onPostTap: (sp) => PostDetailScreen.open(context, sp.id),
+      onPersonTap: (sp) {
+        final id = sp.userId;
+        if (id == null || !s.users.containsKey(id)) return;
+        Navigator.pushNamed(
+          context,
+          AppRoutes.profile,
+          arguments: ProfileArgs(handle: id),
+        );
+      },
+      onGroupTap: (g) {
+        if (g.id.isEmpty || s.communityById(g.id) == null) return;
+        Navigator.pushNamed(
+          context,
+          AppRoutes.group,
+          arguments: GroupArgs(g.id),
+        );
+      },
+      onFollowToggle: (sp) {
+        final id = sp.userId;
+        if (id != null && s.users.containsKey(id)) s.toggleFollow(id);
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------- bookmarks
+
+class _BookmarksBody extends StatelessWidget {
+  const _BookmarksBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.of(context);
+    final top = MediaQuery.paddingOf(context).top;
+    return Scaffold(
+      backgroundColor: CampusPalette.of(context).background,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: top),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 53),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '收藏',
+                    style: TextStyle(
+                      fontFamily: kXFont,
+                      fontFamilyFallback: kXFontFallback,
+                      color: CampusPalette.of(context).primaryText,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: CampusPalette.of(context).divider,
+          ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: BookmarksView(
+                store: groupsStore(s),
+                listenToStore: false, // outer gated ForumScope already rebuilds
+                postBuilder: (ctx, p) => opaquePostTile(ctx, s, p),
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- profile
+
+class _ProfileBody extends StatelessWidget {
+  const _ProfileBody({required this.handle, required this.isTab});
+  final String? handle;
+  final bool isTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.of(context);
+    final profile = handle == null ? s.me : userByHandle(s, handle!);
+    if (profile == null)
+      return const Scaffold(body: Center(child: Text('该资料不存在')));
+    final u = profile;
+    final mine = u.isMe;
+    final posts = s.postsBy(u.id);
+    // Resolve one actual authorized reply bucket per parent, not once
+    // per reply. Keep repliesTo's class/group filtering and exact object
+    // membership (including a reply with a mismatched classId).
+    final visibleParents = <String, Set<Reply>>{};
+    bool replyVisible(Reply r) =>
+        r.authorId == u.id &&
+        visibleParents
+            .putIfAbsent(r.postId, () {
+              final parent = s.postById(r.postId);
+              return parent == null ? <Reply>{} : s.repliesTo(parent).toSet();
+            })
+            .contains(r);
+    return XProfilePage(
+      name: u.name,
+      userId: u.id,
+      handle: u.id,
+      bio: u.bio,
+      joined: '2026年12月',
+      following: mine ? s.following.length : 0,
+      followers: 0,
+      followingAvailable: mine,
+      followersAvailable: false,
+      verified: u.verified,
+      isMe: mine,
+      isFollowing: s.isFollowing(u.id),
+      canFollow: s.allowsCampusAction(CampusAction.follow),
+      avatarGlyph: glyphIcon(u.glyph),
+      avatarFile: u.avatarPath,
+      bannerFile: u.bannerPath,
+      posts: [for (final p in posts) toSp(s, p)],
+      replies: [
+        for (final r in s.replies.where(replyVisible).toList().reversed)
+          toSpReply(s, r),
+      ],
+      likes: mine
+          ? [for (final p in s.feed.where((p) => p.liked)) toSp(s, p)]
+          : const [],
+      postBuilder: (ctx, sp) => spPostTile(ctx, s, sp),
+      onBack: isTab ? null : () => Navigator.maybePop(context),
+      onSearch: () => Navigator.pushNamed(context, AppRoutes.search),
+      onMore: () => Navigator.pushNamed(context, AppRoutes.settings),
+      onEditProfile: mine ? () => _editLocalProfile(context, s) : null,
+      onMessageTap: !mine && ForumStore.seedUsers.containsKey(u.id)
+          ? () => DirectMessages.open(context, peerId: u.id)
+          : null,
+      onFollowToggle:
+          s.isFollowing(u.id) || s.allowsCampusAction(CampusAction.follow)
+          ? () => s.toggleFollow(u.id)
+          : null,
+      onFollowingTap: mine
+          ? () => _openFollow(context, s, FollowTab.following)
+          : null,
+      onFollowersTap: mine
+          ? () => _openFollow(context, s, FollowTab.followers)
+          : null,
+      onPostTap: (sp) => PostDetailScreen.open(context, sp.id),
+    );
+  }
+}
+
+Future<void> _editLocalProfile(BuildContext context, ForumStore s) async {
+  await Navigator.of(context).push(
+    ForumMaterialPageRoute<void>(builder: (_) => LocalProfileEditor(store: s)),
+  );
+}
+
+void _openFollow(BuildContext context, ForumStore s, FollowTab tab) {
+  Navigator.of(context).push(
+    ForumMaterialPageRoute<void>(
+      builder: (ctx) => ListenableBuilder(
+        listenable: s,
+        builder: (ctx, _) => FollowListsPage(
+          ownerName: s.me.name,
+          ownerHandle: s.me.id,
+          followers: const [],
+          followersAvailable: false,
+          onDiscover: () => Navigator.pushNamed(ctx, AppRoutes.search),
+          following: [
+            for (final id in s.following)
+              if (s.users[id] != null) toFollowUser(s, s.users[id]!),
+          ],
+          initialTab: tab,
+          onToggleFollow: (fu) => s.setFollowing(fu.id, !fu.isFollowing),
+          onOpenProfile: (fu) => Navigator.pushNamed(
+            ctx,
+            AppRoutes.profile,
+            arguments: ProfileArgs(handle: fu.id),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// ---------------------------------------------------------------- drawer
+
+class _Drawer extends StatelessWidget {
+  const _Drawer({required this.onSelectTab});
+  final ValueChanged<int> onSelectTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ForumScope.of(context);
+    final nav = Navigator.of(context);
+    void go(String route, [Object? args]) {
+      nav.pushNamed(route, arguments: args);
+    }
+
+    return XHomeDrawer(
+      displayName: s.me.name,
+      handle: s.me.handle,
+      followingCount: s.following.length,
+      followersCount: null,
+      avatar: const _Avatar(size: 40),
+      onProfileTap: () {
+        onSelectTab(HomeShell.profile);
+      },
+      onProfile: () {
+        onSelectTab(HomeShell.profile);
+      },
+      onBookmarks: () {
+        onSelectTab(HomeShell.bookmarks);
+      },
+      onGroups: () => go(AppRoutes.groups),
+      onCreateGroup: () => go(AppRoutes.groupEdit),
+      onJoinGroup: () => go(AppRoutes.groupDiscover),
+      onFollowingTap: () {
+        _openFollow(nav.context, s, FollowTab.following);
+      },
+      onFollowersTap: () {
+        _openFollow(nav.context, s, FollowTab.followers);
+      },
+      onFollowingFeed: () {
+        _openFollow(nav.context, s, FollowTab.following);
+      },
+      extraItems: [
+        XDrawerItem(
+          icon: Icons.chat_bubble_outline,
+          label: '私聊',
+          onTap: () => DirectMessages.open(nav.context),
+        ),
+        XDrawerItem(
+          icon: Icons.settings_outlined,
+          label: '设置',
+          onTap: () => go(AppRoutes.settings),
+        ),
+      ],
+      onAbout: () {
+        nav.push(
+          MaterialPageRoute<void>(builder: (_) => const AboutForumPage()),
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native splash: ring + 人/A mark, 288dp, 618 viewport (from original APK res/JN.xml).
+     Ring is byte-identical to the original. The mark is wrapped in a 0.73 scale about the
+     ring centre (309,309) so it matches the steady splash frame in Ramirez's recording
+     (79b6…mp4 frame f015: ring 396px, mark 209x153px, mark centre 13.5px above ring centre
+     @ 2.75px/dp). Flutter SplashReveal frame 0 must use the same geometry. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="618" android:viewportHeight="618">
+  <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="4.72"
+      android:pathData="M159,309 A150,150 0,1 1,459,309 A150,150 0,1 1,159,309 Z"/>
+  <group android:pivotX="309" android:pivotY="309" android:scaleX="0.73" android:scaleY="0.73">
+    <group android:translateX="197" android:translateY="213">
+      <path android:fillColor="#FFFFFFFF"
+          android:pathData="M0,162 L117,0 L138,32 L44,162 Z M94,112 L143,44 Q144.5,42 146,44 L223,162 L168,162 C168,126 132,99 94,112 Z"/>
+    </group>
+  </group>
+</vector>
