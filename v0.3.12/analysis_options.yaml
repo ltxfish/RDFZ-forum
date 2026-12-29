@@ -1,0 +1,4 @@
+# Recovered project: no lint package (the original release linked none).
+analyzer:
+  errors:
+    unused_element: ignore
