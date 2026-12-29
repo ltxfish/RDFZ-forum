@@ -1,0 +1,23 @@
+name: tweaxy
+description: "人大附中论坛 (RDFZ Forum) 0.3.12 Offline Beta — campus forum rebuild on TweaXy/cross-platform (MIT)."
+publish_to: 'none'
+
+# Separate offline Android package.
+version: 0.3.12+23
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - LICENSE
+    - assets/campus.jpg
