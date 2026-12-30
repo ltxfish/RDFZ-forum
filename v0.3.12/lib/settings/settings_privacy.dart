@@ -22,7 +22,7 @@ const String kAppVersion = String.fromEnvironment(
   'APP_VERSION',
   defaultValue: '0.3.12',
 );
-const int kAppBuild = int.fromEnvironment('APP_BUILD', defaultValue: 23);
+const int kAppBuild = int.fromEnvironment('APP_BUILD', defaultValue: 27);
 
 /// 原版字符串（ui_strings_cn.txt 00026a31），原样保留换行。
 const String kAboutBlurb = '非官方校园社区 · 本机体验版\n内含示例动态，内容仅存于此设备。';

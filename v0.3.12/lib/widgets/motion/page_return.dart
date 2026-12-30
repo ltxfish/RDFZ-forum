@@ -108,18 +108,13 @@ abstract final class ForumNativeCardMotion {
     return previewTravel * (p * (2 - p) - .46 * tail * tail * (1 - p));
   }
 
-  // Android supplies physical screen coordinates. A change in the actual
-  // touch height moves the card with resistance within its exposed margins,
-  // rather than pulling it off the screen or demanding a second clock.
-  static double verticalDelta(double normalizedMovement, {double origin = 0}) =>
-      (origin + .24 * normalizedMovement).clamp(-.04, .026);
-
+  // Progress determines the whole pose. Neither touch height nor its
+  // initial value participates in the scale anchor, cancel or commit.
   static ForumNativeCardPose pose({
     required double progress,
     required bool foreground,
     required bool rightEdge,
     double? committedAt,
-    double vertical = 0,
   }) {
     final held = committedAt ?? progress;
     final amount = ((1 - held) / previewTravel).clamp(0.0, 1.0);
@@ -142,7 +137,7 @@ abstract final class ForumNativeCardMotion {
       foreground: foreground,
       scale: foreground ? scale : 1,
       x: foreground ? originX + (exitX - originX) * release : 0,
-      y: foreground ? (.064 + vertical) * amount : 0,
+      y: foreground ? (1 - scale) * .5 : 0,
       radius: foreground
           ? .069 * amount * (1 - rounding * rounding * (3 - 2 * rounding))
           : 0,
@@ -152,8 +147,8 @@ abstract final class ForumNativeCardMotion {
 }
 
 /// The SDK has already subscribed to both route clocks in ModalScope.
-/// Consume that frame directly. No extra controller, layout, snapshot,
-/// opacity group, shadow shader or animation listener per endpoint.
+/// Consume that frame directly. A reading turn reuses an opacity layer
+/// and narrow edge gradient, with no second controller or page snapshot.
 class ForumPageTurn extends SingleChildRenderObjectWidget {
   const ForumPageTurn({
     super.key,
@@ -165,6 +160,8 @@ class ForumPageTurn extends SingleChildRenderObjectWidget {
     this.restoreSettledReturn = true,
     this.sampleReturnPhase = true,
     this.nativeCard,
+    this.reading = false,
+    this.threadEntrance = false,
     required super.child,
   });
 
@@ -180,6 +177,9 @@ class ForumPageTurn extends SingleChildRenderObjectWidget {
 
   /// Null for all forwards, toolbar/system buttons and protected routes.
   final ForumNativeCardPose? nativeCard;
+  // Real forum pages move together from the first nonzero tick. Search
+  // and non-forum surfaces keep their independent local transitions.
+  final bool reading, threadEntrance;
 
   /// The resolved strength of the actual paint owner, including its
   /// direction latch (useful for deterministic motion diagnostics).
@@ -197,6 +197,8 @@ class ForumPageTurn extends SingleChildRenderObjectWidget {
         restoreSettledReturn,
         sampleReturnPhase,
         nativeCard,
+        reading,
+        threadEntrance,
       );
 
   @override
@@ -212,6 +214,8 @@ class ForumPageTurn extends SingleChildRenderObjectWidget {
     restoreSettledReturn,
     sampleReturnPhase,
     nativeCard,
+    reading,
+    threadEntrance,
   );
 }
 
@@ -223,7 +227,15 @@ class _RenderPageTurn extends RenderProxyBox {
   bool _primaryReachedFull = false, _secondaryReachedFull = false;
   bool _primaryReturning = false, _secondaryReturning = false;
   double _shift = 0, _shade = 0;
-  bool _visible = true, _rtl = false;
+  bool _visible = true, _rtl = false, _reading = false;
+  int _alpha = 255;
+  bool _threadEntrance = false;
+  double _zoom = 1;
+  final _zoomLayer = LayerHandle<TransformLayer>();
+  final _opacityLayer = LayerHandle<OpacityLayer>();
+  final Paint _edge = Paint();
+  bool? _edgeRtl;
+  static const _shadowWidth = 12.0;
   Color _background = Colors.black;
   final Paint _fill = Paint();
   ForumNativeCardPose? _nativeCard;
@@ -245,6 +257,8 @@ class _RenderPageTurn extends RenderProxyBox {
     bool restoreSettledReturn,
     bool sampleReturnPhase,
     ForumNativeCardPose? nativeCard,
+    bool reading,
+    bool threadEntrance,
   ) {
     if (_page == page &&
         _cover == cover &&
@@ -253,6 +267,8 @@ class _RenderPageTurn extends RenderProxyBox {
         _shadeStrength == shadeStrength &&
         _restoreSettledReturn == restoreSettledReturn &&
         _sampleReturnPhase == sampleReturnPhase &&
+        _reading == reading &&
+        _threadEntrance == threadEntrance &&
         _nativeCard == nativeCard)
       return;
     if (!restoreSettledReturn) {
@@ -293,18 +309,60 @@ class _RenderPageTurn extends RenderProxyBox {
     _background = background;
     _rtl = rtl;
     _shadeStrength = shadeStrength;
-    final pose = PageReturnMotion.pose(
-      page,
-      cover,
-      shadeStrength: _effectiveShadeStrength,
-    );
     final previouslyInteractive = _interactive;
     final previousCard = _nativeCard;
+    final wasVisible = _visible;
     _nativeCard = nativeCard;
-    final visibleChanged = _visible != (nativeCard != null || pose.visible);
-    _visible = nativeCard != null || pose.visible;
-    _shift = rtl ? -pose.shift : pose.shift;
-    _shade = pose.shade;
+    _reading = reading;
+    _threadEntrance = threadEntrance;
+    _zoom = 1;
+    _alpha = 255;
+    if (reading) {
+      // One route clock drives translation and opacity. Keep the source
+      // still. A pop during the push retraces that push with no jump.
+      final t = page.clamp(0.0, 1.0);
+      final presence = _primaryReturning ? t * t : t * (2 - t);
+      _visible = nativeCard != null || (page > 0 && cover < 1);
+      _shift = (rtl ? -1.0 : 1.0) * (1 - presence);
+      // Finish blending before the edge settles. During a short return
+      // hold the opaque foreground through the first part of the slide.
+      // Both curves meet fully opaque with zero slope, in either direction.
+      final blend = _primaryReturning
+          ? ((t - .08) / .78).clamp(0.0, 1.0)
+          : (t / .67).clamp(0.0, 1.0);
+      final opacity = _primaryReturning
+          ? blend * blend * (3 - 2 * blend)
+          : blend * (2 - blend);
+      _alpha = (255 * opacity).round().clamp(0, 255);
+      // X-style thread entry: the list stays registered, while the new
+      // surface resolves from slightly closer to the reader. Both poses
+      // meet at identity. An interrupted entry reverses this exact curve.
+      // A settled Back retains the shadow and system gesture geometry.
+      if (threadEntrance && !_primaryReturning && nativeCard == null) {
+        _shift = 0;
+        // Resolve the text in the first half of the push (about 100 ms
+        // for a normal thread). Keep one clock for an interrupted Back.
+        final fade = (t / .48).clamp(0.0, 1.0);
+        _alpha = (255 * fade * fade * (3 - 2 * fade)).round();
+        // Take up most of the overscan while the page is still faint.
+        // This brings the reply field inside the viewport earlier.
+        final remaining = 1 - t;
+        _zoom = 1 + .15 * remaining * remaining * remaining;
+      }
+      // Keep the old page readable while the destination arrives. This
+      // veil and the moving edge disappear with the same animation.
+      _shade = cover > 0 ? .18 * cover * (2 - cover) : 0;
+    } else {
+      final pose = PageReturnMotion.pose(
+        page,
+        cover,
+        shadeStrength: _effectiveShadeStrength,
+      );
+      _visible = nativeCard != null || pose.visible;
+      _shift = rtl ? -pose.shift : pose.shift;
+      _shade = pose.shade;
+    }
+    final visibleChanged = wasVisible != _visible;
     if (visibleChanged || previouslyInteractive != _interactive) {
       markNeedsSemanticsUpdate();
     }
@@ -313,7 +371,64 @@ class _RenderPageTurn extends RenderProxyBox {
     }
   }
 
-  Offset get _offset => Offset(_shift * size.width.clamp(0.0, 520.0), 0);
+  Offset get _offset => Offset(
+    _shift *
+        (_reading
+            ? (size.width * .14).clamp(0.0, 48.0)
+            : size.width.clamp(0.0, 520.0)),
+    0,
+  );
+
+  Matrix4 _focusTransform() => Matrix4.diagonal3Values(_zoom, _zoom, 1)
+    ..setEntry(0, 3, size.width * (1 - _zoom) * .5)
+    ..setEntry(1, 3, size.height * (1 - _zoom) * .5);
+
+  void _paintReading(PaintingContext context, Offset offset) {
+    if (_alpha == 0) {
+      _opacityLayer.layer = null;
+      return;
+    }
+    final delta = _offset;
+    if (delta.dx != 0) {
+      final x = offset.dx + delta.dx + (_rtl ? size.width : 0);
+      final region = Rect.fromLTWH(
+        x - (_rtl ? 0 : _shadowWidth),
+        offset.dy,
+        _shadowWidth,
+        size.height,
+      );
+      // Reuse a narrow shader in local coordinates. Never blur a full page.
+      if (_edgeRtl != _rtl) {
+        _edgeRtl = _rtl;
+        _edge.shader = LinearGradient(
+          begin: _rtl ? Alignment.centerRight : Alignment.centerLeft,
+          end: _rtl ? Alignment.centerLeft : Alignment.centerRight,
+          colors: const [Colors.transparent, Color(0x44000000)],
+        ).createShader(const Rect.fromLTWH(0, 0, _shadowWidth, 1));
+      }
+      final canvas = context.canvas;
+      _edge.color = Color.fromARGB(_alpha, 255, 255, 255);
+      canvas.save();
+      canvas.translate(region.left, region.top);
+      canvas.drawRect(Offset.zero & region.size, _edge);
+      canvas.restore();
+    }
+    if (_alpha == 255) {
+      _opacityLayer.layer = null;
+      context.paintChild(child!, offset + delta);
+    } else {
+      _opacityLayer.layer = context.pushOpacity(
+        offset + delta,
+        _alpha,
+        (inner, at) => inner.paintChild(child!, at),
+        oldLayer: _opacityLayer.layer,
+      );
+    }
+    if (_shade > 0) {
+      _fill.color = Colors.black.withValues(alpha: _shade);
+      context.canvas.drawRect(offset & size, _fill);
+    }
+  }
 
   Matrix4 _cardTransform(ForumNativeCardPose pose) => Matrix4.identity()
     ..translate(pose.x * size.width, pose.y * size.height)
@@ -392,14 +507,33 @@ class _RenderPageTurn extends RenderProxyBox {
         }
       }
     }
-    if (!_visible) return;
+    if (_zoom == 1 || !_visible || _alpha == 0) _zoomLayer.layer = null;
+    if (!_visible) {
+      _opacityLayer.layer = null;
+      return;
+    }
     final nativeCard = _nativeCard;
+    if (!_reading || nativeCard != null) _opacityLayer.layer = null;
     if (nativeCard != null) {
       _paintCard(context, offset, nativeCard);
       return;
     }
     _cardTransformLayer.layer = null;
     _cardClipLayer.layer = null;
+    if (_reading) {
+      if (_zoom != 1 && _alpha > 0) {
+        _zoomLayer.layer = context.pushTransform(
+          true,
+          offset,
+          _focusTransform(),
+          _paintReading,
+          oldLayer: _zoomLayer.layer,
+        );
+      } else {
+        _paintReading(context, offset);
+      }
+      return;
+    }
     if (_shift == 0 && _shade == 0) {
       context.paintChild(child!, offset);
       return;
@@ -430,8 +564,10 @@ class _RenderPageTurn extends RenderProxyBox {
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       _interactive &&
-      result.addWithPaintOffset(
-        offset: _offset,
+      result.addWithPaintTransform(
+        transform: _zoom != 1
+            ? _focusTransform()
+            : Matrix4.translationValues(_offset.dx, 0, 0),
         position: position,
         hitTest: (result, local) =>
             super.hitTestChildren(result, position: local),
@@ -442,6 +578,8 @@ class _RenderPageTurn extends RenderProxyBox {
     final card = _nativeCard;
     if (card != null) {
       if (card.foreground) transform.multiply(_cardTransform(card));
+    } else if (_zoom != 1) {
+      transform.multiply(_focusTransform());
     } else {
       transform.translate(_offset.dx, 0.0);
     }
@@ -454,6 +592,8 @@ class _RenderPageTurn extends RenderProxyBox {
 
   @override
   void dispose() {
+    _zoomLayer.layer = null;
+    _opacityLayer.layer = null;
     _cardTransformLayer.layer = null;
     _cardClipLayer.layer = null;
     super.dispose();

@@ -8,6 +8,7 @@ import 'package:tweaxy/theme/x_theme.dart';
 import 'package:tweaxy/widgets/motion/composer_input_growth.dart';
 import 'package:tweaxy/widgets/motion/motion_text_field.dart';
 import 'package:tweaxy/widgets/motion/send_result_feedback.dart';
+import 'package:tweaxy/widgets/motion/scene_motion.dart';
 import 'campus_backend.dart';
 import 'campus_feed_projection.dart';
 import 'campus_publication_repository.dart';
@@ -190,7 +191,8 @@ class CampusServerComposePage extends StatefulWidget {
     required CampusServerPublicationDraft draft,
     CampusServerAttachmentBuilder? attachmentBuilder,
   }) => Navigator.of(context).push<CampusPublicationAck>(
-    MaterialPageRoute(
+    ForumMaterialPageRoute<CampusPublicationAck>(
+      fullscreenDialog: true,
       builder: (_) => CampusServerComposePage(
         repository: repository,
         draft: draft,

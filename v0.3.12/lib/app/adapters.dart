@@ -355,7 +355,9 @@ class _ProjectedPostRowState extends State<_ProjectedPostRow> {
       d.replies,
       d.reposts,
       d.likes,
-      d.views,
+      // This compact tile always has onMore and never draws a views count.
+      // Its options and viewer resolve the current Post on demand. A view
+      // increment alone must not rebuild the row under the back gesture.
       d.liked,
       d.reposted,
       d.bookmarked,

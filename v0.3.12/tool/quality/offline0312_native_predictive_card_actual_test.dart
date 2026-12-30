@@ -314,7 +314,7 @@ void main() {
                 (held.left - initial.left) / width,
                 closeTo(spec.edge == 1 ? .022 : .078, .003),
               );
-              expect((held.top - initial.top) / height, closeTo(.064, .003));
+              expect((held.top - initial.top) / height, closeTo(.050, .003));
               rectNear(t.getRect(settings(offstage: true)), sourceRect);
               final heldShot = await shot('held-actual');
               // Compare actual visible backdrop raster outside the live card:
@@ -362,7 +362,7 @@ void main() {
             }
             if (candidate) {
               // At fixed SDK horizontal progress, a physical vertical touch
-              // delta must move only the real card, not the stationary parent.
+              // delta must not move either the real card or its parent.
               await nativeBack(
                 t,
                 'updateBackGestureProgress',
@@ -394,13 +394,8 @@ void main() {
                 expect(r.width, closeTo(held.width, .035));
                 expect(r.left, closeTo(held.left, .035));
               }
-              if (redesigned) {
-                expect((down.top - held.top) / height, closeTo(.024, .002));
-                expect((held.top - up.top) / height, closeTo(.024, .002));
-              } else {
-                rectNear(down, held);
-                rectNear(up, held);
-              }
+              rectNear(down, held);
+              rectNear(up, held);
               rectNear(t.getRect(settings(offstage: true)), sourceRect);
               expect(row(offstage: true).hitTestable(), findsNothing);
               await nativeBack(

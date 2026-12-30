@@ -26,6 +26,7 @@ import 'package:tweaxy/data/campus_restrictions.dart';
 import 'package:tweaxy/follow/follow_lists.dart';
 import 'package:tweaxy/pages/groups_bookmarks.dart';
 import 'package:tweaxy/search_profile/profile_page.dart';
+import 'package:tweaxy/search_profile/sp_common.dart' show ProfileRows;
 import 'package:tweaxy/search_profile/search_page.dart';
 import 'package:tweaxy/settings/settings_privacy.dart';
 import 'package:tweaxy/theme/x_theme.dart';
@@ -912,10 +913,19 @@ class _HomeTabState extends State<_HomeTab>
     super.dispose();
   }
 
+  // Losing the route or tab still clears stale refresh UI immediately.
+  // Keep the live pager mounted with its existing configuration when only
+  // visibility changed. Descendants observe theme, data and media directly.
+  Object? _frameInputs;
+  XHomeScaffold? _homeFrame;
+
   @override
   Widget build(BuildContext context) {
     final s = ForumScope.read(context);
-    return XHomeScaffold(
+    final inputs = (widget, s, _channels, _tabs, _tabs.index, _refreshFailed);
+    if (_homeFrame != null && _frameInputs == inputs) return _homeFrame!;
+    _frameInputs = inputs;
+    return _homeFrame = XHomeScaffold(
       key: _scaffold,
       snap: true,
       controller: _feedFor(_channels[_tabs.index]),
@@ -1560,18 +1570,26 @@ class _ProfileBody extends StatelessWidget {
     final u = profile;
     final mine = u.isMe;
     final posts = s.postsBy(u.id);
-    // Resolve one actual authorized reply bucket per parent, not once
-    // per reply. Keep repliesTo's class/group filtering and exact object
-    // membership (including a reply with a mismatched classId).
-    final visibleParents = <String, Set<Reply>>{};
-    bool replyVisible(Reply r) =>
-        r.authorId == u.id &&
-        visibleParents
-            .putIfAbsent(r.postId, () {
-              final parent = s.postById(r.postId);
-              return parent == null ? <Reply>{} : s.repliesTo(parent).toSet();
-            })
-            .contains(r);
+    List<Reply> loadReplies() {
+      // Resolve each parent just once on demand. Check actual authorized
+      // object membership, even if a reply has a mismatched classId.
+      final visibleParents = <String, Set<Reply>>{};
+      return s.replies.reversed
+          .where(
+            (r) =>
+                r.authorId == u.id &&
+                visibleParents
+                    .putIfAbsent(r.postId, () {
+                      final parent = s.postById(r.postId);
+                      return parent == null
+                          ? <Reply>{}
+                          : s.repliesTo(parent).toSet();
+                    })
+                    .contains(r),
+          )
+          .toList(growable: false);
+    }
+
     return XProfilePage(
       reselect: reselect,
       name: u.name,
@@ -1590,21 +1608,30 @@ class _ProfileBody extends StatelessWidget {
       avatarGlyph: glyphIcon(u.glyph),
       avatarFile: u.avatarPath,
       bannerFile: u.bannerPath,
-      posts: [for (final p in posts) toSp(s, p)],
-      replies: [
-        for (final r in s.replies.where(replyVisible).toList().reversed)
-          toSpReply(s, r),
-      ],
+      posts: ProfileRows<Post>(
+        () => posts,
+        (p) => p.id,
+        (p) => toSp(s, p),
+        hasMedia: (p) => p.hasMedia,
+      ),
+      replies: ProfileRows<Reply>(
+        loadReplies,
+        (r) => r.id,
+        (r) => toSpReply(s, r),
+      ),
       likes: mine
-          ? [
-              for (final p in s.posts.where(
-                (p) =>
-                    p.liked &&
-                    !s.hidden.contains(p.id) &&
-                    s.canReadCampusPost(p),
-              ))
-                toSp(s, p),
-            ]
+          ? ProfileRows<Post>(
+              () => s.posts
+                  .where(
+                    (p) =>
+                        p.liked &&
+                        !s.hidden.contains(p.id) &&
+                        s.canReadCampusPost(p),
+                  )
+                  .toList(growable: false),
+              (p) => p.id,
+              (p) => toSp(s, p),
+            )
           : const [],
       postBuilder: (ctx, sp) => spPostTile(ctx, s, sp),
       onBack: isTab ? null : () => Navigator.maybePop(context),
@@ -1737,7 +1764,7 @@ class _Drawer extends StatelessWidget {
       ],
       onAbout: () {
         nav.push(
-          MaterialPageRoute<void>(builder: (_) => const AboutForumPage()),
+          ForumMaterialPageRoute<void>(builder: (_) => const AboutForumPage()),
         );
       },
     );

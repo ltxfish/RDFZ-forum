@@ -219,23 +219,23 @@ class CdStore {
     );
   }
 
-  List<CdReply> replies(String postId) {
+  // Keep the existing authorization and sort order. Only turn a reply into
+  // a UI model when its row enters the list's layout window.
+  List<Reply> replyRows(String postId) {
     final p = _post(postId);
-    if (p == null) return const <CdReply>[];
-    return _s
-        .repliesTo(p)
-        .map(
-          (Reply r) => CdReply(
-            id: r.id,
-            author: user(_s.user(r.authorId)),
-            text: r.body,
-            ago: r.time,
-            likes: r.likes,
-            liked: r.liked,
-          ),
-        )
-        .toList();
+    return p == null ? const [] : _s.repliesTo(p);
   }
+
+  CdReply reply(Reply r) => CdReply(
+    id: r.id,
+    author: user(_s.user(r.authorId)),
+    text: r.body,
+    ago: r.time,
+    likes: r.likes,
+    liked: r.liked,
+  );
+
+  List<CdReply> replies(String postId) => replyRows(postId).map(reply).toList();
 
   // ---- actions ----------------------------------------------------------
 

@@ -4,13 +4,20 @@ package campus.rdfz.forum;
 // The local storage channel remains backwards compatible; 0.3.3 adds bounded
 // private-video imports and uses the same durable media cleanup contract.
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.PowerManager;
+import android.view.Surface;
+import android.view.SurfaceHolder;
 import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 
 import io.flutter.embedding.android.FlutterActivity;
+import io.flutter.embedding.android.FlutterSurfaceView;
 import io.flutter.embedding.engine.FlutterEngine;
 import io.flutter.plugin.common.MethodChannel;
 
@@ -65,6 +72,54 @@ public class MainActivity extends FlutterActivity {
         }
     }
 
+    // Flutter renders into a separate surface. A ViewGroup's Android 15
+    // request does not propagate to its children. Never touch video surfaces.
+    private SurfaceHolder flutterHolder;
+    private float surfaceRate = Float.NaN;
+
+    private final SurfaceHolder.Callback rateCallback = new SurfaceHolder.Callback() {
+        @Override public void surfaceCreated(SurfaceHolder holder) {
+            surfaceRate = Float.NaN;
+            preferSmoothDisplay();
+        }
+
+        @Override public void surfaceChanged(SurfaceHolder holder, int format, int w, int h) {
+            preferSmoothDisplay();
+        }
+
+        @Override public void surfaceDestroyed(SurfaceHolder holder) {
+            surfaceRate = Float.NaN;
+        }
+    };
+
+    @Override
+    public void onFlutterSurfaceViewCreated(@NonNull FlutterSurfaceView view) {
+        super.onFlutterSurfaceViewCreated(view);
+        if (Build.VERSION.SDK_INT < 30) return;
+        if (flutterHolder != null) flutterHolder.removeCallback(rateCallback);
+        flutterHolder = view.getHolder();
+        flutterHolder.addCallback(rateCallback);
+    }
+
+    private final BroadcastReceiver powerMode = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            preferSmoothDisplay();
+        }
+    };
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // This filter contains only the system's protected power broadcast.
+        registerReceiver(powerMode, new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED));
+    }
+
+    @Override
+    protected void onStop() {
+        unregisterReceiver(powerMode);
+        super.onStop();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -100,6 +155,15 @@ public class MainActivity extends FlutterActivity {
             if (attrs.preferredRefreshRate != requested) {
                 attrs.preferredRefreshRate = requested;
                 getWindow().setAttributes(attrs);
+            }
+            if (Build.VERSION.SDK_INT >= 30 && flutterHolder != null && surfaceRate != requested) {
+                Surface surface = flutterHolder.getSurface();
+                if (surface.isValid()) {
+                    // DEFAULT for interactive UI, never FIXED_SOURCE. Zero clears
+                    // our preference when battery saver becomes active.
+                    surface.setFrameRate(requested, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
+                    surfaceRate = requested;
+                }
             }
             // Android 15+ can consider a view's rate vote on adaptive panels.
             // Keep the OS default on power saver and on 60 Hz-only displays.
@@ -387,6 +451,7 @@ public class MainActivity extends FlutterActivity {
 
     @Override
     public void onDestroy() {
+        if (flutterHolder != null) flutterHolder.removeCallback(rateCallback);
         if(attachmentImporter!=null)attachmentImporter.close();
         if (localVideo != null) localVideo.close();
         if(playback!=null)playback.close();

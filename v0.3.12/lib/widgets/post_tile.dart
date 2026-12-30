@@ -523,80 +523,86 @@ class _PostTileState extends State<PostTile> {
         ),
         splashFactory: NoSplash.splashFactory,
         splashColor: Colors.transparent,
-        child: Container(
-          decoration: widget.showDivider && !widget.compactActions
-              ? BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: s.divider, width: 0.7),
-                  ),
-                )
-              : null,
-          padding: EdgeInsets.fromLTRB(
-            s.padLeft,
-            d.repostedBy != null ? 8 : s.padTop,
-            s.padRight,
-            widget.compactActions ? (_dense ? 2 : 6) : 0,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (d.repostedBy != null) _repostHeader(s, d.repostedBy!),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    container: true,
-                    label: '${d.authorName}的主页',
-                    button: widget.onAvatarTap != null,
-                    onTap: widget.onAvatarTap,
-                    excludeSemantics: true,
-                    child: Tooltip(
-                      message: '${d.authorName}的主页',
-                      excludeFromSemantics: true,
-                      child: InkWell(
-                        onTap: widget.onAvatarTap,
+        // Retain the readable content while the ink under it fades out.
+        // The whole route may already be moving above the pressed row.
+        child: RepaintBoundary(
+          child: Container(
+            decoration: widget.showDivider && !widget.compactActions
+                ? BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: s.divider, width: 0.7),
+                    ),
+                  )
+                : null,
+            padding: EdgeInsets.fromLTRB(
+              s.padLeft,
+              d.repostedBy != null ? 8 : s.padTop,
+              s.padRight,
+              widget.compactActions ? (_dense ? 2 : 6) : 0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (d.repostedBy != null) _repostHeader(s, d.repostedBy!),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      container: true,
+                      label: '${d.authorName}的主页',
+                      button: widget.onAvatarTap != null,
+                      onTap: widget.onAvatarTap,
+                      excludeSemantics: true,
+                      child: Tooltip(
+                        message: '${d.authorName}的主页',
                         excludeFromSemantics: true,
-                        customBorder: _AvatarContactBorder(
-                          (s.avatarTarget - s.avatarSize) / 2,
-                        ),
-                        highlightColor: Colors.transparent,
-                        splashFactory: NoSplash.splashFactory,
-                        child: widget.onAvatarTap == null
-                            ? SizedBox.square(
-                                dimension: s.avatarTarget,
-                                child: _arrivalAvatar(s, d),
-                              )
-                            : ElasticPress(
-                                tint: s.pressHighlight,
-                                radius: s.avatarSize / 2,
-                                scale: .97,
-                                feedbackSize: Size.square(s.avatarSize),
-                                paintInkOverChild: true,
-                                child: SizedBox.square(
+                        child: InkWell(
+                          onTap: widget.onAvatarTap,
+                          excludeFromSemantics: true,
+                          customBorder: _AvatarContactBorder(
+                            (s.avatarTarget - s.avatarSize) / 2,
+                          ),
+                          highlightColor: Colors.transparent,
+                          splashFactory: NoSplash.splashFactory,
+                          child: widget.onAvatarTap == null
+                              ? SizedBox.square(
                                   dimension: s.avatarTarget,
                                   child: _arrivalAvatar(s, d),
+                                )
+                              : ElasticPress(
+                                  tint: s.pressHighlight,
+                                  radius: s.avatarSize / 2,
+                                  scale: .97,
+                                  feedbackSize: Size.square(s.avatarSize),
+                                  paintInkOverChild: true,
+                                  child: SizedBox.square(
+                                    dimension: s.avatarTarget,
+                                    child: _arrivalAvatar(s, d),
+                                  ),
                                 ),
-                              ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: s.avatarGap),
+                    Expanded(child: _body(s, d)),
+                  ],
+                ),
+                if (widget.compactActions && widget.showDivider)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: s.avatarTarget + s.avatarGap,
+                      top: _dense ? 0 : 3,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: CampusShape.hairline,
+                      child: ColoredBox(
+                        color: s.divider.withValues(alpha: .62),
                       ),
                     ),
                   ),
-                  SizedBox(width: s.avatarGap),
-                  Expanded(child: _body(s, d)),
-                ],
-              ),
-              if (widget.compactActions && widget.showDivider)
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: s.avatarTarget + s.avatarGap,
-                    top: _dense ? 0 : 3,
-                  ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: CampusShape.hairline,
-                    child: ColoredBox(color: s.divider.withValues(alpha: .62)),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

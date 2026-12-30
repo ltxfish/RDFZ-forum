@@ -28,6 +28,7 @@ class _Session extends ChangeNotifier with WidgetsBindingObserver {
       _audit.start(
         fromVsync: binding.currentSystemFrameTimeStamp,
         window: span,
+        trackNavigation: true,
       );
       _deadline = Timer(span + const Duration(seconds: 1), _finish);
     });
@@ -38,14 +39,39 @@ class _Session extends ChangeNotifier with WidgetsBindingObserver {
     if (!running) return;
     final metrics = _audit.stop(refreshHz: _hz).metrics;
     final frames = metrics['frames'] as int;
-    final late = metrics['observedStageOverBudget'];
+    if (frames == 0) {
+      _reset('本次没有收到帧数据，请重新采样。');
+      return;
+    }
+    String millis(Object? us) => ((us as int) / 1000).toStringAsFixed(2);
+    String stage(String key) {
+      final timings = metrics[key] as Map<String, Object>;
+      return '${metrics['${key}OverBudget']} 帧超时，P95 为 ${millis(timings['p95us'])} 毫秒';
+    }
+
+    final intervals = metrics['vsyncInterval'] as Map<String, Object>;
+    final cadence = (intervals['samples'] as int) >= 10
+        ? '相邻帧起点间隔中位数 ${millis(intervals['p50us'])} 毫秒，包含操作间的停顿。'
+        : '连续帧样本较少，请在采样期间反复切页。';
+    final starts = metrics['firstFrames'] as Map<String, Map<String, int>>?;
+    final lines = <String>[];
+    for (final action in NavigationFrame.values) {
+      final sample = starts?[action.name];
+      if (sample == null) continue;
+      lines.add(
+        '${action.label}  ${sample['over120']}/${sample['samples']} 帧超过预算，最长 ${millis(sample['maxus'])} 毫秒',
+      );
+    }
+    final firstFrames = lines.isEmpty
+        ? ''
+        : '\n切页首帧（按 120 Hz 的 8.33 毫秒计算）\n${lines.join('\n')}\n';
     final budget = (1000 / _hz).toStringAsFixed(2);
-    final worst = ((metrics['largestStageMicros'] as int) / 1000)
-        .toStringAsFixed(1);
     _reset(
-      frames == 0
-          ? '本次没有收到帧数据，请重新采样。'
-          : '按开始时的 ${_hz.round()} Hz 计算，每帧预算 $budget 毫秒。采到 $frames 帧，其中 $late 帧构建或绘制超时，最慢阶段耗时 $worst 毫秒。',
+      '开始时系统报告 ${_hz.round()} Hz，每帧预算 $budget 毫秒。'
+      '共 $frames 帧，${metrics['observedStageOverBudget']} 帧超时。\n'
+      '构建  ${stage('build')}\n绘制  ${stage('raster')}\n'
+      '最慢阶段 ${millis(metrics['largestStageMicros'])} 毫秒。$cadence\n$firstFrames'
+      '以上为 Flutter 耗时，屏幕实际丢帧数需另行测量。',
     );
   }
 
@@ -95,7 +121,7 @@ class FrameSampling extends StatelessWidget {
             Text(
               _session.running
                   ? '正在采样，请返回论坛操作。约 13 秒后回到这里查看结果。'
-                  : _session.result ?? '开始后返回论坛，试试侧滑和展开帖子。仅在本机统计界面帧耗时。',
+                  : _session.result ?? '开始后连续重复同一个切页动作。仅在本机统计界面帧耗时。',
               style: TextStyle(
                 color: palette.secondaryText,
                 fontSize: 14,

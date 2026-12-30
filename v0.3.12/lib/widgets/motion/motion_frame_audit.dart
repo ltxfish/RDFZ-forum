@@ -4,6 +4,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
+enum NavigationFrame {
+  tab('底栏'),
+  thread('帖子'),
+  profile('个人页'),
+  profileTab('个人页切栏'),
+  back('侧滑起手'),
+  release('侧滑松手'),
+  results('分区和搜索结果');
+
+  const NavigationFrame(this.label);
+  final String label;
+}
+
 /// Optional in-memory renderer measurements for *profile/release on device*.
 /// This is not a benchmark inferred from exported video or a widget-test
 /// synthetic clock. In steady state, compare the two pipeline stages
@@ -13,6 +26,31 @@ import 'package:flutter/widgets.dart';
 /// student identities, paths or network activity are captured or logged.
 class MotionFrameAudit {
   MotionFrameAudit({this.maxSamples = 3600}) : assert(maxSamples > 0);
+
+  // The short opt-in About session is the only owner. FrameTiming can
+  // arrive a second later, so pair by engine frame number, never by arrival
+  // time or by a guessed frame interval. Do not record any content or IDs.
+  static MotionFrameAudit? _navigation;
+  final _starts = <int, NavigationFrame>{};
+
+  // Callbacks between vsyncs still see the preceding frame number. Wait
+  // for the next actual render tick and never cross sampling sessions.
+  static void markNext(NavigationFrame action) {
+    final owner = _navigation;
+    if (owner == null) return;
+    WidgetsBinding.instance.scheduleFrameCallback((_) {
+      if (identical(_navigation, owner)) mark(action);
+    });
+  }
+
+  static void mark(NavigationFrame action, {int? frameNumber}) {
+    final owner = _navigation;
+    if (owner == null || owner._starts.length >= owner.maxSamples) return;
+    final id =
+        frameNumber ??
+        WidgetsBinding.instance.platformDispatcher.frameData.frameNumber;
+    if (id >= 0) owner._starts.putIfAbsent(id, () => action);
+  }
 
   final int maxSamples;
   final List<ui.FrameTiming> _frames = [];
@@ -24,9 +62,15 @@ class MotionFrameAudit {
 
   int? _startUs, _endUs;
 
-  void start({Duration? fromVsync, Duration? window}) {
+  void start({
+    Duration? fromVsync,
+    Duration? window,
+    bool trackNavigation = false,
+  }) {
     assert(window == null || fromVsync != null);
     if (_running) return;
+    _starts.clear();
+    if (trackNavigation) _navigation = this;
     _startUs = fromVsync?.inMicroseconds;
     _endUs = window == null ? null : _startUs! + window.inMicroseconds;
     _frames.clear();
@@ -56,14 +100,40 @@ class MotionFrameAudit {
   MotionFrameReport stop({required double refreshHz}) {
     if (_running) WidgetsBinding.instance.removeTimingsCallback(_collect);
     _running = false;
-    return MotionFrameReport.fromTimings(
+    if (identical(this, _navigation)) _navigation = null;
+    final report = MotionFrameReport.fromTimings(
       _frames,
       refreshHz: refreshHz,
       ignoredAfterCapacity: _discarded,
     );
+    if (_starts.isNotEmpty) {
+      final matched = <NavigationFrame, List<int>>{};
+      for (final frame in _frames) {
+        final action = _starts.remove(frame.frameNumber);
+        if (action == null) continue;
+        (matched[action] ??= []).add(
+          math.max(
+            frame.buildDuration.inMicroseconds,
+            frame.rasterDuration.inMicroseconds,
+          ),
+        );
+      }
+      report.metrics['firstFrames'] = {
+        for (final entry in matched.entries)
+          entry.key.name: {
+            'samples': entry.value.length,
+            'maxus': entry.value.reduce(math.max),
+            'over120': entry.value.where((us) => us * 120 > 1000000).length,
+          },
+      };
+      _starts.clear();
+    }
+    return report;
   }
 
   void dispose() {
+    if (identical(this, _navigation)) _navigation = null;
+    _starts.clear();
     if (_running) WidgetsBinding.instance.removeTimingsCallback(_collect);
     _running = false;
     _frames.clear();
@@ -86,12 +156,22 @@ class MotionFrameReport {
     final frames = timings.toList(growable: false);
     final period = 1000000 / refreshHz;
     final builds = <int>[], rasters = <int>[], totals = <int>[];
+    // Keep idle gaps too. A median gives a sense of cadence during a
+    // sustained interaction without claiming a presentation rate or
+    // assuming that every idle vsync should have produced a Flutter frame.
+    final intervals = <int>[];
+    int? previousVsync;
     var lateBuild = 0, lateRaster = 0, latePipeline = 0;
     int highWater = 0, worstAt = 0, severe = 0;
     final base = frames.isEmpty
         ? 0
         : frames.first.timestampInMicroseconds(ui.FramePhase.vsyncStart);
     for (final f in frames) {
+      final vsync = f.timestampInMicroseconds(ui.FramePhase.vsyncStart);
+      if (previousVsync != null && vsync > previousVsync) {
+        intervals.add(vsync - previousVsync);
+      }
+      previousVsync = vsync;
       final build = f.buildDuration.inMicroseconds;
       final raster = f.rasterDuration.inMicroseconds;
       final total = f.totalSpan.inMicroseconds;
@@ -128,6 +208,7 @@ class MotionFrameReport {
       'deadlineMicros': period,
       'frames': frames.length,
       'ignoredAfterCapacity': ignoredAfterCapacity,
+      'vsyncInterval': dist(intervals),
       'build': dist(builds),
       'raster': dist(rasters),
       'totalPipelineSpan': dist(totals),

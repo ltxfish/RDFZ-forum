@@ -9,6 +9,7 @@ import 'package:tweaxy/widgets/motion/motion_text_field.dart';
 import 'package:tweaxy/widgets/visual/campus_shape.dart';
 import 'package:tweaxy/widgets/motion/scene_motion.dart';
 import 'package:tweaxy/widgets/motion/page_return.dart';
+import 'package:tweaxy/widgets/motion/motion_frame_audit.dart';
 import 'package:tweaxy/widgets/motion/discovery_menu.dart';
 
 import 'sp_common.dart';
@@ -83,6 +84,7 @@ class _XSearchPageState extends State<XSearchPage>
   late final AnimationController _fieldOpen;
   late final AnimationController _editing;
   late final AnimationController _return;
+  bool _incomingResults = false;
 
   @override
   void initState() {
@@ -175,9 +177,9 @@ class _XSearchPageState extends State<XSearchPage>
     // real root IME geometry when this search lives in the retained shell.
     _actualKeyboardInset =
         scope?.keyboardInset ?? MediaQuery.viewInsetsOf(context).bottom;
-    final root = (ModalRoute.of(context)?.isFirst ?? false)
-        ? scope?.back
-        : null;
+    // Only the retained shell provides this registry. A pushed search lives
+    // outside its subtree. Do not subscribe the results to isCurrent changes.
+    final root = scope?.back;
     if (!identical(root, _rootBack)) {
       _rootBack?.unregister(this);
       _rootBack = root;
@@ -290,7 +292,16 @@ class _XSearchPageState extends State<XSearchPage>
       }
     });
     _fieldTarget(_mode != _Mode.explore, false);
-    if (!_reduce && TickerMode.of(context)) _return.forward(from: 0);
+    _turnResults(incoming: false);
+  }
+
+  void _turnResults({required bool incoming}) {
+    _incomingResults = incoming;
+    if (_reduce || !TickerMode.getNotifier(context).value) {
+      _return.value = 1;
+    } else {
+      _return.forward(from: 0);
+    }
   }
 
   void _submit(String q) {
@@ -313,6 +324,8 @@ class _XSearchPageState extends State<XSearchPage>
       }
     });
     _fieldTarget(true, false);
+    _turnResults(incoming: true);
+    MotionFrameAudit.markNext(NavigationFrame.results);
   }
 
   void _deleteRecent(String? value) {
@@ -826,8 +839,12 @@ class _XSearchPageState extends State<XSearchPage>
       animation: _return,
       child: RepaintBoundary(child: body),
       builder: (context, content) => ForumPageTurn(
-        page: 1,
-        cover: .10 * (1 - _return.value),
+        key: const Key('discovery-body-turn'),
+        // Start with legible ink. The field and header stay fixed while
+        // only the real result list arrives; no duplicate media or inputs.
+        reading: _incomingResults,
+        page: _incomingResults ? .22 + .78 * _return.value : 1,
+        cover: _incomingResults ? 0 : .10 * (1 - _return.value),
         shadeStrength: PageReturnMotion.localModeShade,
         restoreSettledReturn: false,
         background: CampusPalette.of(context).background,
@@ -1039,9 +1056,7 @@ class _XSearchPageState extends State<XSearchPage>
   ) {
     final topics = _topicsFor(tab, allTopics);
     final sec = tab == 0 ? null : widget.sections[tab - 1];
-    final secPosts = sec == null
-        ? const <SpPost>[]
-        : bySection[sec]!;
+    final secPosts = sec == null ? const <SpPost>[] : bySection[sec]!;
     final groups = topics.where((t) => t.group != null);
     final boards = topics.where((t) => t.group == null);
     final children = <Widget>[];

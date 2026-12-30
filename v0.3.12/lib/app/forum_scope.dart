@@ -69,6 +69,15 @@ class _RetainedForumScopeState extends State<RetainedForumScope> {
   }
 
   void _changed() {
+    // While the compact tab is exposed beneath a moving page, its options
+    // menu resolves the latest view count on demand. Keep all content and
+    // permission notifications synchronous, including nested notifications.
+    if (!widget.active &&
+        widget.observeCovered &&
+        widget.store.onlyViewChangedSince(_seen)) {
+      _seen = widget.store.changeRevision;
+      return;
+    }
     _seen = widget.store.changeRevision;
     _updates.changed();
   }
@@ -83,8 +92,10 @@ class _RetainedForumScopeState extends State<RetainedForumScope> {
     if (widget.observesStore &&
         (!oldWidget.observesStore || oldWidget.store != widget.store)) {
       widget.store.addListener(_changed);
-      if (oldWidget.store != widget.store ||
-          _seen != widget.store.changeRevision) {
+      if (oldWidget.store != widget.store) {
+        _seen = widget.store.changeRevision;
+        _updates.changed();
+      } else if (_seen != widget.store.changeRevision) {
         _changed();
       }
     }

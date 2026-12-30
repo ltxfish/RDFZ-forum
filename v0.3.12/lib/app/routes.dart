@@ -31,7 +31,11 @@ class AppRoutes {
               Slots.composePage(c, a is ComposeArgs ? a : const ComposeArgs()),
         );
       case post:
-        return _page(s, (c) => Slots.postDetailPage(c, a as PostArgs));
+        return ForumMaterialPageRoute<void>(
+          settings: s,
+          threadEntrance: true,
+          builder: (c) => Slots.postDetailPage(c, a as PostArgs),
+        );
       case profile:
         return _page(
           s,

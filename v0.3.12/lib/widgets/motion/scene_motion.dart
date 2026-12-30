@@ -1,3 +1,4 @@
+import 'package:tweaxy/widgets/motion/motion_frame_audit.dart';
 import 'package:tweaxy/theme/appearance_controller.dart';
 import 'package:tweaxy/theme/appearance_preferences.dart';
 import 'compose_portal.dart';
@@ -71,6 +72,7 @@ class ForumMaterialPageRoute<T> extends MaterialPageRoute<T> {
     super.allowSnapshotting = true,
     this.allowIncomingTakeOver = true,
     this.retainMediaRouteTiming = false,
+    this.threadEntrance = false,
   });
   // Flutter Hero cannot divert an active push flight to a predictive gesture
   // until the route direction is reverse. Media routes with a live Hero opt
@@ -81,12 +83,28 @@ class ForumMaterialPageRoute<T> extends MaterialPageRoute<T> {
   /// A photo Hero may share this shorter ordinary detail turn; the
   /// fullscreen image/video routes provide their own durations.
   final bool retainMediaRouteTiming;
+  // Only the detail route, never a delegated cover, owns the focus-in.
+  final bool threadEntrance;
 
   Route<dynamic>? _actualPrevious;
 
   // The SDK supplies the same mounted body on successive transition ticks.
   // Keep the canvas and its Stack stable, including on delegated transitions.
   RepaintBoundary? _paper;
+  ForumNativeReturnBackdrop? _backdrop;
+
+  Widget _wrapSurface(Widget surface, bool visible) {
+    final cached = _backdrop;
+    if (cached != null &&
+        cached.visible == visible &&
+        identical(cached.child, surface))
+      return cached;
+    final result = ForumNativeReturnBackdrop(visible: visible, child: surface);
+    // A delegated cover can have a different child on the same frame.
+    if (identical(surface, _paper)) _backdrop = result;
+    return result;
+  }
+
   Widget _retain(Widget body) {
     final cached = _paper;
     if (cached != null &&
@@ -99,6 +117,7 @@ class ForumMaterialPageRoute<T> extends MaterialPageRoute<T> {
   @override
   void dispose() {
     _paper = null;
+    _backdrop = null;
     super.dispose();
   }
 
@@ -231,8 +250,6 @@ class _NativeCardSession {
     this.previous,
     this.navigator,
     this.rightEdge,
-    this.startTouchY,
-    this.physicalViewportHeight,
   ) {
     _sessions[navigator]?.close();
     _sessions[navigator] = this;
@@ -244,28 +261,9 @@ class _NativeCardSession {
   final MaterialPageRoute<dynamic> previous;
   final NavigatorState navigator;
   final bool rightEdge;
-  double? startTouchY;
-  double _verticalOrigin = 0;
-  final double physicalViewportHeight;
-  double vertical = 0;
   double? committedAt;
   bool _closed = false;
   bool _released = false;
-
-  double verticalFor(Offset? touch) {
-    final start = startTouchY;
-    if (start == null ||
-        !start.isFinite ||
-        touch == null ||
-        !touch.dy.isFinite ||
-        physicalViewportHeight <= 0) {
-      return vertical;
-    }
-    return ForumNativeCardMotion.verticalDelta(
-      (touch.dy - start) / physicalViewportHeight,
-      origin: _verticalOrigin,
-    );
-  }
 
   // Only the same live, permitted pair may intercept its own cancelled
   // return. A commit, an overlay, another edge or an OS/button fallback
@@ -287,11 +285,7 @@ class _NativeCardSession {
       route._allowsInteractiveReturn &&
       (event.swipeEdge == SwipeEdge.right) == rightEdge;
 
-  void regrasp(PredictiveBackEvent event) {
-    _released = false;
-    _verticalOrigin = vertical;
-    startTouchY = event.touchOffset?.dy;
-  }
+  void regrasp() => _released = false;
 
   static bool cancellingFor(ForumMaterialPageRoute<dynamic> route) {
     final nav = route.navigator;
@@ -373,7 +367,6 @@ class _NativeCardSession {
       foreground: !covered,
       rightEdge: state.rightEdge,
       committedAt: state.committedAt,
-      vertical: state.vertical,
     );
   }
 }
@@ -427,9 +420,18 @@ class ForumPageTransitionsBuilder extends CupertinoPageTransitionsBuilder {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final route = ModalRoute.of(context);
     final covering = delegatedCover || cover > 0;
+    final appearance = AppearanceScope.maybeOf(context);
+    final reading =
+        !reduced &&
+        appearance?.localExperienceActive == true &&
+        appearance?.motion != MotionStyle.off;
     final nativeCard = reduced || !sampleReturnPhase
         ? null
         : _NativeCardSession.forRoute(route, covering, covering ? cover : page);
+    final exposed =
+        covering &&
+        (nativeCard != null ||
+            (reading && sampleReturnPhase && cover > 0 && cover < 1));
     return ForumPageTurn(
       page: reduced ? 1 : page,
       cover: reduced ? 0 : cover,
@@ -437,10 +439,15 @@ class ForumPageTransitionsBuilder extends CupertinoPageTransitionsBuilder {
       rtl: Directionality.of(context) == TextDirection.rtl,
       sampleReturnPhase: sampleReturnPhase && !reduced,
       nativeCard: nativeCard,
-      child: ForumNativeReturnBackdrop(
-        visible: covering && nativeCard != null,
-        child: child,
-      ),
+      reading: reading,
+      threadEntrance:
+          reading &&
+          !delegatedCover &&
+          route is ForumMaterialPageRoute &&
+          route.threadEntrance,
+      child: route is ForumMaterialPageRoute
+          ? route._wrapSurface(child, exposed)
+          : ForumNativeReturnBackdrop(visible: exposed, child: child),
     );
   }
 
@@ -628,7 +635,6 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
   double? _lastValue;
   int? _frameId;
   double? _pendingValue;
-  double? _pendingVertical;
   _NativeCardSession? _nativeCard;
 
   // Platform events can outnumber display frames. Only notify the route
@@ -636,47 +642,55 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
   Duration? _lastInputFrame;
   double _displayPeriodUs = 0;
   bool _hasNewSample = false;
+  double _segmentOrigin = 0;
+  int _segmentTicks = 1;
+  bool _markedBack = false;
 
   void _follow(Duration stamp) {
     _frameId = null;
     var value = _pendingValue;
-    var vertical = _pendingVertical;
     final newSample = _hasNewSample;
     _hasNewSample = false;
     _pendingValue = null;
-    _pendingVertical = null;
     if (!mounted || !_ownsGesture || value == null) return;
     final card = _nativeCard;
     final last = _lastInputFrame;
     if (newSample) _lastInputFrame = stamp;
-    if (value == _lastValue && (card == null || card.vertical == vertical)) {
+    if (value == _lastValue) {
       return;
     }
     if (!widget.route.isCurrent || widget.route.navigator == null) {
       handleCancelBackGesture();
       return;
     }
-    // Android can deliver 60 Hz gesture events on a 120 Hz display.
-    // Split only a sparse step over two display frames. A fresh event
-    // supersedes the remainder. Regular per-vsync input never queues a
-    // second callback, and an idle finger never drives a continuous ticker.
-    if (card != null && newSample && last != null && _displayPeriodUs > 0) {
-      final gap = (stamp - last).inMicroseconds / _displayPeriodUs;
-      if (gap > 1.5 && gap < 3.5 && _lastValue != null) {
-        _pendingValue = value;
-        _pendingVertical = vertical;
-        value = _lastValue! + (value - _lastValue!) * .61;
-        if (vertical != null) {
-          vertical = card.vertical + (vertical - card.vertical) * .61;
+    // One input step may span multiple display ticks. Distribute the
+    // distance in route space (after mapping the gesture), anchored to
+    // frame timestamps. A missed tick consumes time, never extra callbacks.
+    // A long pause is a new movement. Never replay an old queue of samples.
+    if (card != null && _displayPeriodUs > 0) {
+      if (newSample) {
+        final gap = last == null
+            ? 1
+            : ((stamp - last).inMicroseconds / _displayPeriodUs).round();
+        _segmentTicks = gap >= 2 && gap <= 4 ? gap : 1;
+        _segmentOrigin = _lastValue!;
+      }
+      if (_segmentTicks > 1) {
+        final elapsed = (stamp - _lastInputFrame!).inMicroseconds;
+        final step = 1 + (elapsed / _displayPeriodUs).round();
+        if (step < _segmentTicks) {
+          _pendingValue = value;
+          value =
+              _segmentOrigin + (value - _segmentOrigin) * step / _segmentTicks;
+          _frameId = SchedulerBinding.instance.scheduleFrameCallback(_follow);
         }
-        _frameId = SchedulerBinding.instance.scheduleFrameCallback(_follow);
       }
     }
-    if (card != null && vertical != null) card.vertical = vertical;
+    if (!_markedBack) {
+      _markedBack = true;
+      MotionFrameAudit.mark(NavigationFrame.back);
+    }
     _lastValue = value;
-    // The SDK controller notifies even for the same scalar. Updating an
-    // actual vertical touch at a constant horizontal progress therefore
-    // reaches the same two real page owners on this single frame.
     widget.route.handleUpdateBackGestureProgress(progress: value);
   }
 
@@ -684,12 +698,12 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
     // Release at the last rendered position. A late update must never
     // fight the SDK's cancel animation or move a subsequent route.
     _lastInputFrame = null;
+    _segmentTicks = 1;
     _hasNewSample = false;
     final id = _frameId;
     if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
     _frameId = null;
     _pendingValue = null;
-    _pendingVertical = null;
   }
 
   @override
@@ -727,14 +741,13 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
     _ownsGesture = true;
     _startRouteValue = route.animation?.value ?? 1;
     _startSystemProgress = event.progress;
+    _markedBack = false;
     _lastValue = _startRouteValue;
     final hz = View.of(context).display.refreshRate;
     _displayPeriodUs = hz.isFinite && hz >= 90 ? 1000000 / hz : 0;
     if (regrasp) {
-      // Arrest the SDK's settle at the actual visible pose. Keeping the
-      // same session retains the underlying live page, round corners and
-      // vertical offset; the new touch is a new origin, not a teleport.
-      card.regrasp(event);
+      // Resume the current pose without adopting any new touch coordinates.
+      card.regrasp();
       route.handleStartBackGesture(progress: _startRouteValue);
       return true;
     }
@@ -751,6 +764,7 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
         !route.retainMediaRouteTiming &&
         _startRouteValue == 1 &&
         appearance?.localExperienceActive == true &&
+        appearance?.motion != MotionStyle.off &&
         !MediaQuery.disableAnimationsOf(context) &&
         route._actualPrevious is MaterialPageRoute<dynamic>) {
       final previous = route._actualPrevious! as MaterialPageRoute<dynamic>;
@@ -767,8 +781,6 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
           previous,
           route.navigator!,
           event.swipeEdge == SwipeEdge.right,
-          event.touchOffset?.dy,
-          View.of(context).physicalSize.height,
         );
       }
     }
@@ -802,14 +814,9 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
                 (_startRouteValue - (1 - ForumNativeCardMotion.previewTravel)) *
                     (travel / ForumNativeCardMotion.previewTravel)
           : _startRouteValue * (1 - travel);
-      final vertical = card?.verticalFor(event.touchOffset);
-      if ((_pendingValue ?? _lastValue) == next &&
-          (_pendingVertical ?? card?.vertical) == vertical) {
-        return;
-      }
+      if ((_pendingValue ?? _lastValue) == next) return;
       _hasNewSample = true;
       _pendingValue = next;
-      _pendingVertical = vertical;
       _frameId ??= SchedulerBinding.instance.scheduleFrameCallback(_follow);
     }
   }
@@ -852,6 +859,7 @@ class _ForumBackHostState<T> extends State<_ForumBackHost<T>>
       route.handleCancelBackGesture();
       if (route.isCurrent) unawaited(route.navigator!.maybePop());
     } else {
+      MotionFrameAudit.markNext(NavigationFrame.release);
       _nativeCard?.commit();
       route.handleCommitBackGesture();
     }

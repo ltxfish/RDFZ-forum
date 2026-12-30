@@ -1,3 +1,4 @@
+import 'package:tweaxy/widgets/motion/motion_frame_audit.dart';
 import 'package:tweaxy/theme/appearance_controller.dart';
 import 'package:tweaxy/theme/appearance_preferences.dart';
 import 'package:tweaxy/profile/profile_image.dart';
@@ -14,8 +15,7 @@ import 'package:tweaxy/profile/profile_image.dart';
 //    until they leave the actual available header space.
 //  * after the name scrolls under the toolbar the banner blurs + darkens and
 //    the toolbar title (name + 'N 帖子') slides up into view.
-//  * tabs 帖子 / 回复 / 媒体 / 喜欢 pin under the toolbar; blue 4dp indicator
-//    as wide as the label.
+//  * pinned tabs and their content share one interruptible timeline.
 // Scroll notifications bubble up untouched so the shell can hide the bottom
 // bar / move the FAB exactly like on the home feed.
 import 'package:tweaxy/widgets/visual/campus_identity_badge.dart';
@@ -23,6 +23,7 @@ import 'package:tweaxy/media/bounded_image.dart';
 
 import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:tweaxy/widgets/motion/shell_motion.dart';
 import 'package:tweaxy/widgets/motion/scene_motion.dart';
 import 'dart:math' as math;
@@ -120,7 +121,13 @@ class _XProfilePageState extends State<XProfilePage>
       ? 0
       : (widget.initialTab > 3 ? 3 : widget.initialTab);
 
-  late final AnimationController _tabMotion;
+  // Only the pinned strip and the selected sliver subscribe to tab changes.
+  // The header, avatar, toolbar and profile details remain mounted untouched.
+  late final _selection = ValueNotifier<int>(_tab);
+  late final _clock = AnimationController(vsync: this, value: 1);
+  late _ProfileTurn _turn = _ProfileTurn(_clock, _tab.toDouble(), _tab, 0);
+  int? _emptyTab;
+  bool _quick = false;
   final GlobalKey _infoKey = GlobalKey();
   final Map<int, double> _tabOffsets = {};
   double _bannerRange = 0;
@@ -130,24 +137,20 @@ class _XProfilePageState extends State<XProfilePage>
   @override
   void initState() {
     super.initState();
+    if (widget.onBack != null) MotionFrameAudit.mark(NavigationFrame.profile);
     widget.reselect?.addListener(_backToTop);
-    _tabMotion = AnimationController(
-      vsync: this,
-      lowerBound: 0,
-      upperBound: 3,
-      value: _tab.toDouble(),
-      duration: SceneMotion.tab,
-    );
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduce = MediaQuery.disableAnimationsOf(context);
+    final style = AppearanceScope.maybeOf(context)?.motion;
+    _quick = style == MotionStyle.quick;
+    _reduce =
+        MediaQuery.disableAnimationsOf(context) || style == MotionStyle.off;
     if (_reduce) {
       _arrival.value = 1;
-      _tabMotion.stop();
-      _tabMotion.value = _tab.toDouble();
+      _clock.value = 1;
     }
   }
 
@@ -162,14 +165,15 @@ class _XProfilePageState extends State<XProfilePage>
   void dispose() {
     widget.reselect?.removeListener(_backToTop);
     _arrival.dispose();
-    _tabMotion.dispose();
+    _selection.dispose();
+    _clock.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _backToTop() {
     if (!_scroll.hasClients) return;
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (_reduce) {
       _scroll.jumpTo(0);
     } else {
       _scroll.animateTo(
@@ -178,6 +182,16 @@ class _XProfilePageState extends State<XProfilePage>
         curve: Curves.easeOutCubic,
       );
     }
+  }
+
+  static String _idAt(List<SpPost> rows, int i) =>
+      rows is ProfileRows ? rows.idAt(i) : rows[i].id;
+
+  static bool _hadPost(List<SpPost> rows, String id) {
+    for (var i = 0; i < rows.length; i++) {
+      if (_idAt(rows, i) == id) return true;
+    }
+    return false;
   }
 
   @override
@@ -189,7 +203,7 @@ class _XProfilePageState extends State<XProfilePage>
         _tab == 0 &&
         widget.posts.length > old.posts.length &&
         widget.posts.first.authorId == widget.userId &&
-        !old.posts.any((post) => post.id == widget.posts.first.id)) {
+        !_hadPost(old.posts, widget.posts.first.id)) {
       _arriving = widget.posts.first.id;
       _arrival.duration = Duration(
         milliseconds:
@@ -262,6 +276,9 @@ class _XProfilePageState extends State<XProfilePage>
         top: false,
         bottom: false,
         child: CustomScrollView(
+          // Keep a small scroll buffer, without laying out several extra
+          // full post cards on the first route frame.
+          cacheExtent: 24,
           controller: _scroll,
           slivers: [
             SliverPersistentHeader(
@@ -296,18 +313,41 @@ class _XProfilePageState extends State<XProfilePage>
                 child: _info(actions.secondary),
               ),
             ),
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _TabsDelegate(
-                tabs: _tabs,
-                index: _tab,
-                amount: _tabMotion,
-                onTap: _setTab,
-                palette: p,
-                reduced: _reduce,
+            ValueListenableBuilder<int>(
+              valueListenable: _selection,
+              builder: (context, i, _) => SliverPersistentHeader(
+                pinned: true,
+                delegate: _TabsDelegate(
+                  tabs: _tabs,
+                  index: i,
+                  turn: _turn,
+                  onTap: _setTab,
+                  palette: p,
+                ),
               ),
             ),
-            _contentSliver(context, _tab),
+            ValueListenableBuilder<int>(
+              key: const Key('profile-tab-content'),
+              valueListenable: _selection,
+              builder: (context, i, _) {
+                final sliver = _contentSliver(context, i);
+                if (sliver == null) {
+                  _emptyTab = i;
+                  return SliverToBoxAdapter(
+                    child: RepaintBoundary(child: _emptyTransition(i)),
+                  );
+                }
+                _emptyTab = null;
+                return _ProfileSlide(
+                  turn: _turn,
+                  rtl: Directionality.of(context) == TextDirection.rtl,
+                  child: SliverFadeTransition(
+                    opacity: _turn.ink,
+                    sliver: sliver,
+                  ),
+                );
+              },
+            ),
             const SliverToBoxAdapter(child: SizedBox(height: 120)),
           ],
         ),
@@ -332,22 +372,60 @@ class _XProfilePageState extends State<XProfilePage>
     _tabOffsets[i] = target;
     final serial = ++_restoreSerial;
     _restoring = true;
-    if (_scroll.hasClients && target <= _scroll.position.maxScrollExtent) {
-      _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+    MotionFrameAudit.markNext(NavigationFrame.profileTab);
+    _restoreOffset(target);
+    // Snapshot the painted indicator, including its current stretch, before
+    // resetting the shared clock. No intermediate tab is ever selected.
+    final origin = _turn.position;
+    final extra = _turn.stretch;
+    final old = _tab;
+    int? source = _emptyTab == old ? old : null;
+    var x = _turn.emptyOffset.value.dx;
+    // A second forward tap can arrive before even half the destination
+    // is visible. Anchor to the visible page, avoiding an empty frame.
+    if (source != null &&
+        _turn.outgoingEmpty != null &&
+        x.abs() > .5 &&
+        i != _turn.outgoingEmpty) {
+      source = _turn.outgoingEmpty;
+      x -= _turn.direction;
     }
-    setState(() => _tab = i);
+    _turn = _ProfileTurn(
+      _clock,
+      origin,
+      i,
+      extra,
+      previous: source ?? old,
+      outgoingEmpty: source,
+      outgoingPosition: x,
+    );
+    _tab = i;
+    _selection.value = i;
     if (_reduce) {
-      _tabMotion.value = i.toDouble();
+      _clock.value = 1;
     } else {
-      _tabMotion.animateTo(i.toDouble(), curve: SceneMotion.snap);
+      final distance = (i - origin).abs().clamp(0.0, 3.0);
+      _clock.duration = Duration(
+        milliseconds:
+            (_quick ? 142 : 204) + (distance * (_quick ? 8 : 14)).round(),
+      );
+      _clock.forward(from: 0);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || serial != _restoreSerial) return;
       _restoring = false;
-      if (_scroll.hasClients) {
-        _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
-      }
+      _restoreOffset(target, clamp: true);
     });
+  }
+
+  void _restoreOffset(double target, {bool clamp = false}) {
+    if (!_scroll.hasClients) return;
+    final pos = _scroll.position;
+    if (!clamp && target > pos.maxScrollExtent) return;
+    final next = target.clamp(0.0, pos.maxScrollExtent);
+    if ((next - pos.pixels).abs() > .01 || pos.isScrollingNotifier.value) {
+      _scroll.jumpTo(next);
+    }
   }
 
   // ------------------------------------------------------------ pieces
@@ -671,20 +749,24 @@ class _XProfilePageState extends State<XProfilePage>
     ),
   );
 
-  Widget _contentSliver(BuildContext context, int tab) {
+  Widget? _contentSliver(BuildContext context, int tab) {
     final custom = widget.tabBuilder?.call(context, tab);
     if (custom != null) {
       return custom.isEmpty
-          ? SliverToBoxAdapter(child: _empty(tab))
+          ? null
           : SliverList(delegate: SliverChildListDelegate(custom));
     }
+    final posts = widget.posts;
     final list = switch (tab) {
       0 => widget.posts,
       1 => widget.replies,
-      2 => widget.posts.where((p) => p.hasMedia).toList(),
+      2 =>
+        posts is ProfileRows
+            ? posts.media
+            : posts.where((p) => p.hasMedia).toList(growable: false),
       _ => widget.likes,
     };
-    if (list.isEmpty) return SliverToBoxAdapter(child: _empty(tab));
+    if (list.isEmpty) return null;
     if (tab == 2) {
       // Only visible grid cells are built. Video grid cells open the actual
       // post/player; they never start many decoders while scrolling.
@@ -706,8 +788,8 @@ class _XProfilePageState extends State<XProfilePage>
         ),
       );
     }
-    final positions = <Key, int>{
-      for (var i = 0; i < list.length; i++) ValueKey((tab, list[i].id)): i,
+    late final positions = <Key, int>{
+      for (var i = 0; i < list.length; i++) ValueKey((tab, _idAt(list, i))): i,
     };
     return SliverList(
       delegate: SliverChildBuilderDelegate(
@@ -755,6 +837,49 @@ class _XProfilePageState extends State<XProfilePage>
     );
   }
 
+  // Only inert empty states can be neighbours. Never keep a second list,
+  // a stale post, or an offscreen video alive for a tab transition.
+  Widget _emptyTransition(int tab) {
+    final turn = _turn;
+    final previous = turn.outgoingEmpty;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final incoming = SlideTransition(
+      position: turn.emptyOffset,
+      textDirection: Directionality.of(context),
+      child: SizedBox(width: double.infinity, child: _empty(tab)),
+    );
+    if (previous == null)
+      return FadeTransition(opacity: turn.ink, child: incoming);
+    return Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: IgnorePointer(
+            child: ExcludeSemantics(
+              child: AnimatedBuilder(
+                animation: _clock,
+                child: _empty(previous),
+                builder: (context, child) {
+                  if (_clock.isCompleted) return const SizedBox.shrink();
+                  final x = turn.emptyOffset.value.dx - turn.direction;
+                  return FractionalTranslation(
+                    translation: Offset(rtl ? -x : x, 0),
+                    child: child,
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+        incoming,
+      ],
+    );
+  }
+
   Widget _empty(int tab) {
     final me = widget.isMe;
     final (title, sub) = switch (tab) {
@@ -763,7 +888,7 @@ class _XProfilePageState extends State<XProfilePage>
       2 => ('还没有媒体', me ? '带图片、视频或文件的帖子会显示在这里。' : ''),
       _ => ('还没有喜欢的帖子', me ? '轻触帖子下方的爱心，喜欢的帖子会显示在这里。' : ''),
     };
-    return ShellContentReveal(
+    return RepaintBoundary(
       key: ValueKey(tab),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
@@ -977,46 +1102,52 @@ class _BannerDelegate extends SliverPersistentHeaderDelegate {
                       else
                         const SizedBox(width: 36),
                       const SizedBox(width: 8),
+                      // No need to lay out a duplicate, invisible two-line
+                      // title while the identity header is still on screen.
                       Expanded(
-                        child: ClipRect(
-                          child: Opacity(
-                            opacity: tt,
-                            child: Transform.translate(
-                              offset: Offset(0, 18 * (1 - tt)),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: kXFont,
-                                      fontFamilyFallback: kXFontFallback,
-                                      color: palette.identityText,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w600,
-                                      height: 1.2,
+                        child: tt == 0
+                            ? const SizedBox.shrink()
+                            : ClipRect(
+                                child: Opacity(
+                                  opacity: tt,
+                                  child: Transform.translate(
+                                    offset: Offset(0, 18 * (1 - tt)),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: kXFont,
+                                            fontFamilyFallback: kXFontFallback,
+                                            color: palette.identityText,
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w600,
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                        Text(
+                                          '$postCount 帖子',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontFamily: kXFont,
+                                            fontFamilyFallback: kXFontFallback,
+                                            color: palette.secondaryText,
+                                            fontSize: 13,
+                                            height: 1.2,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  Text(
-                                    '$postCount 帖子',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontFamily: kXFont,
-                                      fontFamilyFallback: kXFontFallback,
-                                      color: palette.secondaryText,
-                                      fontSize: 13,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
                       ),
                       _circle(
                         context,
@@ -1102,26 +1233,67 @@ class _BannerDelegate extends SliverPersistentHeaderDelegate {
 }
 
 // ===================================================================== tabs
+// One monotonically advancing phase for a tap, independent of how many
+// labels we cross. The strip is free to reverse at its exact current pose.
+class _ProfileTurn {
+  _ProfileTurn(
+    this.clock,
+    this.start,
+    this.end,
+    this.initialStretch, {
+    int? previous,
+    this.outgoingEmpty,
+    this.outgoingPosition = 0,
+  }) : direction = (end - (previous ?? end)).sign;
+  final Animation<double> clock;
+  final int end, direction;
+  final int? outgoingEmpty;
+  final double start, initialStretch, outgoingPosition;
+  late final travel = clock.drive(CurveTween(curve: SceneMotion.glide));
+  late final ink = clock.drive(
+    Tween<double>(begin: .16, end: 1).chain(
+      CurveTween(curve: const Interval(0, .76, curve: Curves.easeOutQuad)),
+    ),
+  );
+  late final offset = travel.drive(
+    Tween<Offset>(begin: Offset(.102 * direction, 0), end: Offset.zero),
+  );
+  // Each empty state spans one viewport. During interruption take over the
+  // actual in-flight offset rather than restarting the page at the centre.
+  late final Animation<Offset> emptyOffset = outgoingEmpty == null
+      ? offset
+      : travel.drive(
+          Tween<Offset>(
+            begin: Offset(outgoingPosition + direction, 0),
+            end: Offset.zero,
+          ),
+        );
+  double get position => start + (end - start) * travel.value;
+  double get stretch {
+    final v = travel.value;
+    // A single elongation, including on a jump from the first to last slot.
+    final peak = math.min(19.0, (end - start).abs() * 13);
+    return initialStretch * (1 - v) * (1 - v) + peak * 4 * v * (1 - v);
+  }
+}
+
 class _TabsDelegate extends SliverPersistentHeaderDelegate {
   _TabsDelegate({
     required this.tabs,
     required this.index,
-    required this.amount,
+    required this.turn,
     required this.onTap,
     required this.palette,
-    required this.reduced,
   });
   final List<String> tabs;
   final int index;
-  final Animation<double> amount;
+  final _ProfileTurn turn;
   final ValueChanged<int> onTap;
   final CampusPalette palette;
-  final bool reduced;
-  static const double _h = 49;
   @override
-  double get maxExtent => _h;
+  double get maxExtent => 49;
   @override
-  double get minExtent => _h;
+  double get minExtent => maxExtent;
 
   @override
   Widget build(
@@ -1130,89 +1302,73 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     final p = palette;
-    final reduce = reduced;
-    return Container(
-      height: _h,
-      decoration: BoxDecoration(
-        color: p.background,
-        border: Border(bottom: BorderSide(color: p.divider, width: .5)),
-      ),
-      child: AnimatedBuilder(
-        animation: amount,
-        builder: (context, _) => LayoutBuilder(
-          builder: (context, c) {
-            final value = amount.value.clamp(0.0, tabs.length - 1.0);
-            final slot = c.maxWidth / tabs.length;
-            final width = math.min(
-              slot - 4,
-              XSelectionStroke.maxWidth +
-                  (reduce ? 0 : 8 * math.sin(math.pi * (value % 1))),
-            );
-            return Stack(
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: p.background,
+          border: Border(bottom: BorderSide(color: p.divider, width: .5)),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    for (var i = 0; i < tabs.length; i++)
-                      Expanded(
-                        child: Semantics(
-                          button: true,
-                          selected: i == index,
-                          excludeSemantics: true,
-                          label: tabs[i],
-                          onTap: () => onTap(i),
-                          child: InkWell(
-                            onTap: () => onTap(i),
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            child: ShellContact(
-                              radius: 14,
-                              feedbackInsets: const EdgeInsets.symmetric(
-                                horizontal: 4,
-                                vertical: 6,
-                              ),
-                              scale: 1,
-                              child: Center(
-                                child: Text(
-                                  tabs[i],
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: kXFont,
-                                    fontFamilyFallback: kXFontFallback,
-                                    color: Color.lerp(
-                                      p.primaryText,
-                                      p.secondaryText,
-                                      (value - i).abs().clamp(0.0, 1.0),
-                                    ),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
+                for (var i = 0; i < tabs.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: i == index,
+                      excludeSemantics: true,
+                      label: tabs[i],
+                      onTap: () => onTap(i),
+                      child: InkWell(
+                        onTap: () => onTap(i),
+                        splashFactory: NoSplash.splashFactory,
+                        highlightColor: Colors.transparent,
+                        child: ShellContact(
+                          tint: Colors.transparent,
+                          scale: .915,
+                          child: Center(
+                            child: Text(
+                              tabs[i],
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: kXFont,
+                                fontFamilyFallback: kXFontFallback,
+                                color: i == index
+                                    ? p.schoolAccent
+                                    : p.secondaryText,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
                         ),
                       ),
-                  ],
-                ),
-                Positioned(
-                  key: const Key('profile-tab-indicator'),
-                  left: slot * (value + .5) - width / 2,
-                  bottom: XSelectionStroke.bottomInset,
-                  width: width,
-                  height: XSelectionStroke.height,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: p.schoolAccent,
-                        borderRadius: BorderRadius.circular(1),
-                      ),
                     ),
                   ),
-                ),
               ],
-            );
-          },
+            ),
+            IgnorePointer(
+              child: Flow(
+                delegate: _TabStroke(
+                  turn,
+                  tabs.length,
+                  Directionality.of(context),
+                ),
+                children: [
+                  DecoratedBox(
+                    key: const Key('profile-tab-indicator'),
+                    decoration: BoxDecoration(
+                      color: p.schoolAccent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1220,9 +1376,130 @@ class _TabsDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant _TabsDelegate old) =>
+      old.turn != turn ||
       old.index != index ||
       old.tabs != tabs ||
-      old.amount != amount ||
-      old.palette != palette ||
-      old.reduced != reduced;
+      old.palette != palette;
+}
+
+// The strip has one composited moving piece. Its ticks never relayout the
+// four labels or rebuild their focus nodes, listeners and semantics.
+class _TabStroke extends FlowDelegate {
+  _TabStroke(this.turn, this.count, this.textDirection)
+    : super(repaint: turn.clock);
+  final _ProfileTurn turn;
+  final int count;
+  final TextDirection textDirection;
+  static const h = 3.0;
+  @override
+  BoxConstraints getConstraintsForChild(int i, BoxConstraints c) =>
+      BoxConstraints.tightFor(width: XSelectionStroke.maxWidth, height: h);
+  @override
+  void paintChildren(FlowPaintingContext context) {
+    final slot = context.size.width / count;
+    final index = textDirection == TextDirection.rtl
+        ? count - 1 - turn.position
+        : turn.position;
+    final width = math.min(
+      math.max(0.0, slot - 4),
+      XSelectionStroke.maxWidth + turn.stretch,
+    );
+    final x = slot * (index + .5);
+    context.paintChild(
+      0,
+      transform: Matrix4.identity()
+        ..translate(
+          x - width / 2,
+          context.size.height - XSelectionStroke.bottomInset - h,
+        )
+        ..scale(width / XSelectionStroke.maxWidth, 1.0, 1.0),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TabStroke old) =>
+      old.turn != turn ||
+      old.count != count ||
+      old.textDirection != textDirection;
+}
+
+// Translate one lazy sliver during entry. Keep the real child geometry,
+// hit testing and accessibility position in the same coordinate system.
+class _ProfileSlide extends SingleChildRenderObjectWidget {
+  const _ProfileSlide({
+    required this.turn,
+    required this.rtl,
+    required super.child,
+  });
+  final _ProfileTurn turn;
+  final bool rtl;
+  @override
+  _RenderProfileSlide createRenderObject(BuildContext context) =>
+      _RenderProfileSlide(turn, rtl);
+  @override
+  void updateRenderObject(BuildContext context, _RenderProfileSlide render) =>
+      render.update(turn, rtl);
+}
+
+class _RenderProfileSlide extends RenderProxySliver {
+  _RenderProfileSlide(this._turn, this._rtl);
+  _ProfileTurn _turn;
+  bool _rtl;
+  void update(_ProfileTurn turn, bool rtl) {
+    if (turn == _turn && rtl == _rtl) return;
+    if (attached) _turn.clock.removeListener(_tick);
+    _turn = turn;
+    _rtl = rtl;
+    if (attached) _turn.clock.addListener(_tick);
+    _tick();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _turn.clock.addListener(_tick);
+  }
+
+  @override
+  void detach() {
+    _turn.clock.removeListener(_tick);
+    super.detach();
+  }
+
+  void _tick() {
+    markNeedsPaint();
+    if (_turn.clock.isCompleted) markNeedsSemanticsUpdate();
+  }
+
+  double get dx =>
+      (_rtl ? -1 : 1) *
+      _turn.offset.value.dx *
+      math.min(440.0, constraints.crossAxisExtent);
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset + Offset(dx, 0));
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    transform.translate(dx, 0.0);
+    super.applyPaintTransform(child, transform);
+  }
+
+  @override
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
+    final x = dx;
+    return result.addWithAxisOffset(
+      paintOffset: Offset(x, 0),
+      mainAxisOffset: 0,
+      crossAxisOffset: x,
+      mainAxisPosition: mainAxisPosition,
+      crossAxisPosition: crossAxisPosition,
+      hitTest: super.hitTestChildren,
+    );
+  }
 }

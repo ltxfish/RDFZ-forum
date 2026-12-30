@@ -1,0 +1,393 @@
+00:00 +0: loading v0.3.12/test/discovery_menu_test.dart
+00:00 +0: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +1: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +2: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +3: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +4: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +5: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +6: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +7: v0.3.12/test/discovery_menu_test.dart: reveal starts at the exact dots and folds back on a partial Android Back
+00:01 +8: v0.3.12/test/discovery_menu_test.dart: shadow darkens the pixels just outside the panel and clears on dismissal
+00:02 +9: v0.3.12/test/video_post_model_test.dart: old photo-only schema preserved; video round-trip and startup prune
+00:02 +10: v0.3.12/test/discovery_menu_test.dart: bottom edge opens upward on 320dp with double-size type, selection fires once immediately while close continues
+00:02 +11: v0.3.12/test/discovery_menu_test.dart: bottom edge opens upward on 320dp with double-size type, selection fires once immediately while close continues
+00:02 +12: v0.3.12/test/discovery_menu_test.dart: bottom edge opens upward on 320dp with double-size type, selection fires once immediately while close continues
+00:02 +13: v0.3.12/test/discovery_menu_test.dart: bottom edge opens upward on 320dp with double-size type, selection fires once immediately while close continues
+00:02 +14: v0.3.12/test/discovery_menu_test.dart: real community menu copies its own name, row tap stays independent
+00:03 +15: v0.3.12/test/discovery_menu_test.dart: motion settings and repeated outside dismissals MotionStyle.vivid
+00:03 +16: v0.3.12/test/discovery_menu_test.dart: motion settings and repeated outside dismissals MotionStyle.vivid
+00:03 +17: v0.3.12/test/discovery_menu_test.dart: motion settings and repeated outside dismissals MotionStyle.vivid
+00:03 +18: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:04 +19: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:04 +20: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:04 +21: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:04 +22: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:07 +23: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:08 +24: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:10 +25: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:11 +26: v0.3.12/test/following_contract_test.dart: actual empty Following → search → follow → retry → list → confirmed unfollow
+00:13 +27: v0.3.12/test/feed_motion_v4_test.dart: real home pull reverses through threshold before underlying scroll; one haptic, one request
+00:14 +28: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:15 +28: v0.3.12/test/following_contract_test.dart: old history added by following stays silent through staged merge; actual new post animates
+FOLLOWING_READING_ANCHOR old-read-9 Rect.fromLTRB(0.0, -19.5, 396.0, 85.0) preserved
+00:16 +29: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:16 +30: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:16 +30: v0.3.12/test/following_contract_test.dart: 320dp 200% real follow target; cancel, stale confirmation and reduced feedback
+FOLLOWING_TARGET_RECT Rect.fromLTRB(170.0, 181.0, 308.0, 229.0) → Rect.fromLTRB(170.0, 181.0, 308.0, 229.0), deltas=[0.0, 0.0, 0.0, 0.0]
+00:17 +31: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:17 +32: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:19 +33: v0.3.12/test/device_system_theme_exchange_test.dart: actual Settings ambient OS reversal keeps the same mask and explicit options remain reversible
+00:19 +34: v0.3.12/test/feed_motion_v4_test.dart: reduced motion keeps reactions immediate and preserves touch semantics
+00:19 +35: v0.3.12/test/feed_performance_test.dart: large synthetic school/class feed and reply-query fixture
+synthetic_feed_us=3491 synthetic_reply_counts_us=850 synthetic_id_lookups_us=933
+00:20 +36: v0.3.12/test/device_system_theme_exchange_test.dart: credential preedit and native focus remain live on system switch without any outgoing capture
+00:20 +37: v0.3.12/test/device_system_theme_exchange_test.dart: credential preedit and native focus remain live on system switch without any outgoing capture
+00:20 +38: v0.3.12/test/device_system_theme_exchange_test.dart: credential preedit and native focus remain live on system switch without any outgoing capture
+00:20 +39: v0.3.12/test/feed_motion_v4_test.dart: long paragraph reveals and folds without replacing post identity; long-press uses actual post menu
+00:20 +40: v0.3.12/test/feed_motion_v4_test.dart: long paragraph reveals and folds without replacing post identity; long-press uses actual post menu
+00:22 +41: v0.3.12/test/feed_motion_v4_test.dart: capture actual home reaction and refresh motion, optional output
+00:22 +42: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:22 +43: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +44: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +45: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +46: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +47: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +48: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +49: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +50: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:23 +51: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:24 +52: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:25 +53: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:25 +54: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:26 +55: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:26 +56: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:27 +57: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:27 +58: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:28 +59: v0.3.12/test/feed_motion_v4_test.dart: final review: class reading anchor and pending insert survive a distant channel
+00:28 +60: v0.3.12/test/visual_system_test.dart: shared typography and fills maintain legible contrast
+00:28 +61: v0.3.12/test/feed_motion_v4_test.dart: final review: failure receipt and rapid retry never obstruct the real write action
+00:31 +62: v0.3.12/test/feed_motion_v4_test.dart: final review: failure receipt and rapid retry never obstruct the real write action
+00:31 +63: v0.3.12/test/feed_motion_v4_test.dart: final review: failure receipt and rapid retry never obstruct the real write action
+00:31 +64: v0.3.12/test/scene_motion_test.dart: root scroll chrome translates at paint time; hidden navigation cannot be hit and FAB remains live
+00:31 +65: v0.3.12/test/scene_motion_test.dart: root scroll chrome translates at paint time; hidden navigation cannot be hit and FAB remains live
+00:32 +66: v0.3.12/test/scene_motion_test.dart: root scroll chrome translates at paint time; hidden navigation cannot be hit and FAB remains live
+00:32 +67: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:32 +68: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:32 +69: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:32 +70: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:32 +71: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:34 +72: v0.3.12/test/feed_motion_v4_test.dart: final review: pending refresh cannot resurrect its failure after switching root tabs
+00:34 +73: v0.3.12/test/scene_motion_test.dart: framework keeps composer vertical route, pop result and focus
+00:34 +74: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:34 +75: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:35 +76: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:36 +77: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:36 +78: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:36 +79: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:36 +80: v0.3.12/test/feed_motion_v4_test.dart: final review: deletion outlives its removed row and profile feedback leaves controls live
+00:37 +81: v0.3.12/test/advanced_back_gesture_test.dart: actual platform channel left/right gestures preview, reverse, cancel, commit without app edge capture
+00:38 +82: v0.3.12/test/advanced_back_gesture_test.dart: actual platform channel left/right gestures preview, reverse, cancel, commit without app edge capture
+00:39 +83: v0.3.12/test/advanced_back_gesture_test.dart: actual platform channel left/right gestures preview, reverse, cancel, commit without app edge capture
+00:39 +84: v0.3.12/test/feed_motion_v4_test.dart: final review: long media row restores position across viewer and keyboard before folding
+00:39 +85: v0.3.12/test/feed_motion_v4_test.dart: final review: long media row restores position across viewer and keyboard before folding
+00:39 +86: v0.3.12/test/feed_motion_v4_test.dart: final review: long media row restores position across viewer and keyboard before folding
+00:40 +87: v0.3.12/test/feed_motion_v4_test.dart: final review: long media row restores position across viewer and keyboard before folding
+00:40 +88: v0.3.12/test/feed_motion_v4_test.dart: final review: long media row restores position across viewer and keyboard before folding
+00:41 +89: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +90: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +91: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +92: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +93: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +94: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +95: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +96: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +97: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:44 +98: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:48 +99: v0.3.12/test/feed_arrival_motion_test.dart: real feed arrival capture, fixed geometry, finite local paint
+00:48 +100: v0.3.12/test/offline_discovery_test.dart: discovery matches handle, board and title together, excludes class posts from suggestions and results
+00:49 +101: v0.3.12/test/offline_discovery_test.dart: discovery matches handle, board and title together, excludes class posts from suggestions and results
+00:51 +102: v0.3.12/test/offline_discovery_test.dart: discovery matches handle, board and title together, excludes class posts from suggestions and results
+00:51 +103: v0.3.12/test/offline_ui_test.dart: post from profile lands first and result remains pinned through IME dismissal
+00:52 +104: v0.3.12/test/feed_arrival_motion_test.dart: leaving channel/root or reducing motion never resurrects old cues
+00:53 +105: v0.3.12/test/feed_arrival_motion_test.dart: leaving channel/root or reducing motion never resurrects old cues
+00:53 +106: v0.3.12/test/feed_arrival_motion_test.dart: leaving channel/root or reducing motion never resurrects old cues
+00:55 +107: v0.3.12/test/offline_ui_test.dart: theme, full page style, background, gallery cancellation and persisted strength
+00:56 +108: v0.3.12/test/offline_ui_test.dart: theme, full page style, background, gallery cancellation and persisted strength
+00:57 +109: v0.3.12/test/offline_discovery_test.dart: local inbox filters drafts and pending, never exposes the message body through contact search
+00:58 +110: v0.3.12/test/offline_ui_test.dart: background chooser remains usable at 320 dp and enlarged system text
+00:59 +111: v0.3.12/test/advanced_refresh_test.dart: real painted pull space, unchanged scroll offset and stable feed (reduced=false)
+00:59 +112: v0.3.12/test/offline_discovery_test.dart: directory searches metadata, grants access after joining and separates owned groups
+01:00 +113: v0.3.12/test/offline_discovery_test.dart: directory searches metadata, grants access after joining and separates owned groups
+01:00 +114: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:00 +115: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:00 +116: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:01 +117: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:01 +118: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:01 +119: v0.3.12/test/offline_ui_test.dart: reply grows up, keeps its keyboard and removes the success row, on sheet and detail
+01:02 +120: v0.3.12/test/offline_ui_test.dart: IME preedit never submits and a failed write retains the editable draft
+01:04 +121: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:06 +122: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:07 +123: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:08 +124: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:08 +125: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:09 +126: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:09 +127: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:09 +128: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:10 +129: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:11 +130: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:11 +131: v0.3.12/test/device_file_discovery_grid_test.dart: actual profile and approved school search show file-only grid entries without exposing unpublished attachments
+01:12 +132: v0.3.12/test/campus_visual_test.dart: the first tap dismisses the cover without activating the feed
+01:14 +133: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:14 +134: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:14 +135: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:15 +136: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:15 +137: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:15 +138: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:16 +139: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:16 +140: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:16 +141: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:17 +142: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+01:17 +143: v0.3.12/test/device_like_feedback_test.dart: real home like trace same geometry and bounded causal local paint
+DEVICE_LIKE_TRACE {"baseline":false,"virtualSampleMs":33.333,"actualStoreLiked":true,"actualStoreCount":10,"rowRebuildsDuringTicks":0,"feedRebuildsDuringTicks":0,"projectionRebuildsDuringTicks":0,"glyphRebuildsDuringTicks":1,"idleCallbacks":0,"trace":[{"ms":0.0,"particles":0,"opacity":0.0,"burstProgress":0.0,"particlePaints":1,"heartProgress":0.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":33.333,"particles":14,"opacity":0.14034304511278198,"burstProgress":0.10964802631578947,"particlePaints":2,"heartProgress":0.20236757235728053,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":66.666,"particles":14,"opacity":0.9235432330827067,"burstProgress":0.21929605263157895,"particlePaints":3,"heartProgress":0.539867409167955,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":99.999,"particles":14,"opacity":1.0,"burstProgress":0.32894407894736843,"particlePaints":4,"heartProgress":0.806152187119399,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":133.332,"particles":14,"opacity":0.998098686337471,"burstProgress":0.4385921052631579,"particlePaints":5,"heartProgress":0.9585791159473075,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":166.665,"particles":14,"opacity":0.9248374700546265,"burstProgress":0.5482401315789474,"particlePaints":6,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":199.998,"particles":14,"opacity":0.7755804806947708,"burstProgress":0.6578881578947369,"particlePaints":7,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":233.331,"particles":14,"opacity":0.5730093568563461,"burstProgress":0.7675361842105263,"particlePaints":8,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":266.664,"particles":14,"opacity":0.32467134296894073,"burstProgress":0.8771842105263158,"particlePaints":9,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":299.99699999999996,"particles":14,"opacity":0.037980079650878906,"burstProgress":0.9868322368421053,"particlePaints":10,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":333.33,"particles":0,"opacity":0.0,"burstProgress":1.0,"particlePaints":0,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":366.663,"particles":0,"opacity":0.0,"burstProgress":1.0,"particlePaints":0,"heartProgress":0.9991577919923164,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":399.996,"particles":0,"opacity":0.0,"burstProgress":1.0,"particlePaints":0,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":433.32899999999995,"particles":0,"opacity":0.0,"burstProgress":1.0,"particlePaints":0,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]},{"ms":466.662,"particles":0,"opacity":0.0,"burstProgress":1.0,"particlePaints":0,"heartProgress":1.0,"hitRect":[169.33333333333331,195.0,105.33333333333331,48.0]}]}
+01:18 +144: v0.3.12/test/v4_gif_test.dart: owned .img GIF decodes actual successive frames, explicit pause + saver, releases offscreen
+01:19 +145: v0.3.12/test/device_like_feedback_test.dart: real rapid reversal, projection rejection, route exit, detail and reply
+01:21 +145: v0.3.12/test/scene_retained_paint_test.dart: route scrim changes without repainting either static reading surface per frame
+ACTUAL_ROUTE_PAINT push=(0, 0) pop=(0, 0)
+01:21 +146: v0.3.12/test/device_like_feedback_test.dart: real rapid reversal, projection rejection, route exit, detail and reply
+01:22 +147: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:23 +148: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:24 +148: v0.3.12/test/device_like_feedback_test.dart: 320dp 200 percent dark real like stays local; copy feedback actual success and failure
+DEVICE_COPY_RETURN 416.0 → 176.0
+01:26 +149: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:29 +149: v0.3.12/test/profile_projection_device_feedback_test.dart: real profile entry queries each authorized thread once and never includes a wrong-class reply
+ACTUAL_PROFILE_REPLY_BUCKET_READS 1 for 1 projections
+01:29 +150: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:31 +151: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:31 +152: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:32 +153: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = false
+01:32 +154: v0.3.12/test/plus23_pacing_test.dart: quick tab revisit keeps authorized frame, expiry and revocation drop it
+01:32 +155: v0.3.12/test/plus23_pacing_test.dart: quick tab revisit keeps authorized frame, expiry and revocation drop it
+01:32 +156: v0.3.12/test/plus26_routes_test.dart: discovery to thread and back, motion off = true
+01:33 +157: v0.3.12/test/advanced_media_continuity_test.dart: real feed row and detail carry one photo identity into viewer, then rapid reverse
+01:34 +158: v0.3.12/test/advanced_media_continuity_test.dart: real feed row and detail carry one photo identity into viewer, then rapid reverse
+01:34 +159: v0.3.12/test/advanced_media_continuity_test.dart: real feed row and detail carry one photo identity into viewer, then rapid reverse
+01:38 +160: v0.3.12/test/direct_messages_store_test.dart: new contact with text offers request, then preserves the draft for a separate save
+01:39 +161: v0.3.12/test/campus_welcome_test.dart: welcome follows live finger, cancels without jumping and keeps CTA fixed
+01:39 +162: v0.3.12/test/advanced_media_continuity_test.dart: short edge back from a photo detail cancels at original geometry
+01:40 +163: v0.3.12/test/direct_messages_store_test.dart: pending message enters after local storage succeeds and stays unsent
+01:40 +164: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:40 +165: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:40 +166: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:40 +167: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:40 +168: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:40 +169: v0.3.12/test/campus_welcome_test.dart: 320dp large text, reduced motion and real theme anchor
+01:42 +170: v0.3.12/test/plus27_profile_test.dart: empty state labels occupy adjacent viewports, including on an early reverse
+01:43 +171: v0.3.12/test/plus27_profile_test.dart: empty state labels occupy adjacent viewports, including on an early reverse
+01:43 +172: v0.3.12/test/plus27_profile_test.dart: empty state labels occupy adjacent viewports, including on an early reverse
+01:44 +173: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:45 +174: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:46 +175: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:46 +176: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:47 +176: v0.3.12/test/plus27_profile_test.dart: actual profile media selection skips 500 text rows
+PROFILE_MEDIA rows=501 userLookups=0
+01:47 +177: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:47 +178: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:47 +179: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:48 +180: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:48 +181: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:52 +182: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:53 +183: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:54 +184: v0.3.12/test/appearance_storage_test.dart: secondary routes use real light and dark surfaces at large text
+01:59 +185: v0.3.12/test/feed_identity_badge_test.dart: real feed binds badges to true author ID; offline, student, mismatch and revocation have no mark
+01:59 +186: v0.3.12/test/overall_video_integration_test.dart: retained inactive tab does no store-driven builds and refreshes immediately on return
+02:00 +187: v0.3.12/test/feed_identity_badge_test.dart: 320dp 200% role marks and quoted author use stable IDs; spoofed legacy flags fail closed
+02:01 +188: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:02 +189: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +190: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +191: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +192: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +193: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +194: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +195: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:05 +196: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:10 +197: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:12 +198: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:13 +199: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:13 +200: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:14 +201: v0.3.12/test/overall_video_integration_test.dart: actual compose selects video, publishes into class, autoplays when visible and releases on scrolling or tab switch
+02:14 +202: v0.3.12/test/campus_audience_copy_test.dart: class detail has one scope and permitted actions; both themes remain legible and narrow accessible layout fits
+02:16 +203: v0.3.12/test/accent_ink_palette_test.dart: accent paint changes only readable ink and keeps chosen RGB semantics
+02:17 +204: v0.3.12/test/offline_beta_test.dart: production entry requires local login even with an existing preference
+02:20 +205: v0.3.12/test/offline_beta_test.dart: production entry requires local login even with an existing preference
+02:22 +206: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:23 +207: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:23 +208: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:24 +209: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:24 +210: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:25 +211: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:25 +212: v0.3.12/test/video_visibility_independent_test.dart: private video rows never mount or initialize in another class or school feed
+02:25 +213: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:27 +214: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:27 +215: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +216: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +217: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +218: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +219: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +220: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +221: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +222: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +223: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +224: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +225: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +226: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:28 +227: v0.3.12/test/offline_beta_test.dart: dock reselect moves focus, topic overflow and author links have destinations
+02:31 +228: v0.3.12/test/motion_video_regression_test.dart: detail image chooses a bundle asset, no file-system fallback
+02:32 +229: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:32 +230: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:33 +231: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:33 +232: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:33 +233: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:33 +234: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:33 +235: v0.3.12/test/offline_beta_test.dart: composer follows full Pinyin input and rejects unconfirmed sends, then commits exactly once
+02:34 +236: v0.3.12/test/motion_video_regression_test.dart: portrait keeps ratio, position ticks stay local, fullscreen shares likes and one decoder
+02:34 +237: v0.3.12/test/motion_video_regression_test.dart: portrait keeps ratio, position ticks stay local, fullscreen shares likes and one decoder
+02:34 +238: v0.3.12/test/motion_video_regression_test.dart: portrait keeps ratio, position ticks stay local, fullscreen shares likes and one decoder
+02:35 +239: v0.3.12/test/motion_video_regression_test.dart: portrait keeps ratio, position ticks stay local, fullscreen shares likes and one decoder
+02:35 +240: v0.3.12/test/campus_backend_wire_auth_test.dart: actual session expiry notifies listeners and rejects further wire operations
+02:36 +241: v0.3.12/test/campus_backend_wire_auth_test.dart: actual session expiry notifies listeners and rejects further wire operations
+02:36 +242: v0.3.12/test/offline_beta_test.dart: offline post, reply, bookmark survive reload and filter with undo
+02:36 +243: v0.3.12/test/offline_beta_test.dart: offline post, reply, bookmark survive reload and filter with undo
+02:36 +244: v0.3.12/test/offline_beta_test.dart: offline post, reply, bookmark survive reload and filter with undo
+02:36 +245: v0.3.12/test/offline_beta_test.dart: offline post, reply, bookmark survive reload and filter with undo
+02:38 +246: v0.3.12/test/elastic_interaction_test.dart: contact starts before tap, re-press preserves position and child
+02:39 +247: v0.3.12/test/offline_beta_test.dart: appearance preview has independent navigation and persists presets
+02:40 +248: v0.3.12/test/offline_beta_test.dart: appearance preview has independent navigation and persists presets
+02:40 +249: v0.3.12/test/offline_beta_test.dart: appearance preview has independent navigation and persists presets
+02:41 +250: v0.3.12/test/input_motion_test.dart: actual native caret geometry moves immediately; only visible pixels ease
+02:41 +251: v0.3.12/test/input_motion_test.dart: actual native caret geometry moves immediately; only visible pixels ease
+02:41 +252: v0.3.12/test/elastic_interaction_test.dart: section indicator uses the real pager animation and board accents
+02:41 +253: v0.3.12/test/input_motion_test.dart: native IME preedit, commit, selection replacement and emoji preserve exact value
+02:42 +254: v0.3.12/test/elastic_interaction_test.dart: like/unlike/like injects another spring without resetting scale
+02:42 +255: v0.3.12/test/input_motion_test.dart: long press uses real selection menu; undo and redo keep native editor
+02:43 +256: v0.3.12/test/input_motion_test.dart: real viewInsets sequence moves scaffold once; same draft, caret, focus at 320dp and 2x
+02:43 +257: v0.3.12/test/input_motion_test.dart: reduced motion falls back to native cursor and keyboard client
+02:43 +258: v0.3.12/test/inline_forum_video_test.dart: inline scroll leases one decoder, muted first, releases previous before switch
+02:44 +259: v0.3.12/test/inline_forum_video_test.dart: inline scroll leases one decoder, muted first, releases previous before switch
+02:45 +260: v0.3.12/test/inline_forum_video_test.dart: inline scroll leases one decoder, muted first, releases previous before switch
+02:45 +261: v0.3.12/test/inline_forum_video_test.dart: inline scroll leases one decoder, muted first, releases previous before switch
+02:45 +262: v0.3.12/test/inline_forum_video_test.dart: inline scroll leases one decoder, muted first, releases previous before switch
+02:47 +263: v0.3.12/test/high_frequency_persistence_test.dart: synthetic large store: local startup and high-frequency action latency
+FLUID_DATA_BENCH load_median_us=561003 action_p50_us=831 action_p95_us=14221 native_writes=1 durable_burst_us=604327
+02:48 +264: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +265: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +266: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +267: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +268: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +269: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +270: v0.3.12/test/inline_forum_video_test.dart: manual preview is opt-in and does not resume beneath another route
+02:48 +271: v0.3.12/test/inline_forum_video_test.dart: late completion after deactivation never leaks playback
+02:48 +272: v0.3.12/test/frame_sampling_test.dart: frame sampling only runs on request, stops after 15 s plus batch drain and can be cleared
+02:51 +273: v0.3.12/test/frame_sampling_test.dart: sampling survives route removal but cancels on background or before first frame
+02:51 +274: v0.3.12/test/usage_health_test.dart: opt-in monotonic elapsed, precise midnight, background nothing
+02:51 +275: v0.3.12/test/usage_health_test.dart: opt-in monotonic elapsed, precise midnight, background nothing
+02:52 +276: v0.3.12/test/frame_sampling_test.dart: narrow actual settings no longer exposes the developer frame sampler
+02:52 +277: v0.3.12/test/frame_sampling_test.dart: narrow actual settings no longer exposes the developer frame sampler
+02:53 +278: v0.3.12/test/frame_sampling_test.dart: narrow actual settings no longer exposes the developer frame sampler
+02:53 +279: v0.3.12/test/frame_sampling_test.dart: narrow actual settings no longer exposes the developer frame sampler
+02:53 +280: v0.3.12/test/frame_sampling_test.dart: narrow actual settings no longer exposes the developer frame sampler
+02:53 +281: v0.3.12/test/pull_video_visibility_test.dart: paint-only pull recomputes viewport without moving ScrollPosition or multiplying decoders
+02:55 +282: v0.3.12/test/usage_health_test.dart: 320dp 200% actual settings and reminder preserve editor and lifecycle
+02:57 +283: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+FIRST_LAUNCH_DOCK Rect.fromLTRB(28.0, 184.6, 144.0, 268.9) → Rect.fromLTRB(28.0, 184.6, 144.0, 268.9), loaded=false
+03:02 +284: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:02 +285: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:03 +286: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:04 +287: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:05 +288: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:05 +289: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:05 +290: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:05 +291: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:05 +292: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:06 +293: v0.3.12/test/device_launch_design_test.dart: actual first light launch joins real welcome while disk pending; swipe/theme/entry
+03:07 +294: v0.3.12/test/scroll_reversal_test.dart: cold detail reserves a centered portrait, scrolling does not rebuild its surface
+03:08 +295: v0.3.12/test/scroll_reversal_test.dart: cold detail reserves a centered portrait, scrolling does not rebuild its surface
+03:08 +296: v0.3.12/test/device_launch_design_test.dart: 320dp 200 percent reduced first run: honest copy scroll and all real entry targets
+03:09 +297: v0.3.12/test/device_launch_design_test.dart: 320dp 200 percent reduced first run: honest copy scroll and all real entry targets
+03:09 +298: v0.3.12/test/scroll_reversal_test.dart: discovery clips below system icons after header folds and menu opens
+03:09 +299: v0.3.12/test/scroll_reversal_test.dart: discovery clips below system icons after header folds and menu opens
+03:09 +300: v0.3.12/test/scroll_reversal_test.dart: discovery clips below system icons after header folds and menu opens
+03:10 +301: v0.3.12/test/scroll_reversal_test.dart: discovery clips below system icons after header folds and menu opens
+03:10 +302: v0.3.12/test/device_launch_design_test.dart: editorial entry actual ink is confined to the circle, not whole hit cell
+03:13 +303: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +304: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +305: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +306: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +307: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +308: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +309: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +310: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +311: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +312: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +313: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:14 +314: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +315: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +316: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +317: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +318: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +319: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +320: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +321: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +322: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +323: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +324: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +325: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +326: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +327: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +328: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +329: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +330: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +331: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +332: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +333: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +334: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +335: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:15 +336: v0.3.12/test/attachment_motion_test.dart: single real attachment follows drag, cancels without deletion, commits deliberate swipe
+03:16 +337: v0.3.12/test/attachment_motion_test.dart: replacement unmounts discarded media immediately; reduced motion does not animate layout
+03:16 +338: v0.3.12/test/stability_widget_test.dart: real app blocks posting until slow read completes
+03:20 +339: v0.3.12/test/stability_widget_test.dart: real app blocks posting until slow read completes
+03:20 +340: v0.3.12/test/stability_widget_test.dart: real app blocks posting until slow read completes
+03:21 +341: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:22 +342: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +343: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +344: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +345: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +346: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +347: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +348: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +349: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +350: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +351: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +352: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:24 +353: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:28 +354: v0.3.12/test/device_global_feedback_test.dart: real Settings logout cancel/confirm returns to sign-in, retains old data and revokes role
+03:30 +355: v0.3.12/test/silky_media_motion_test.dart: a mounted viewer can be torn down before its first gesture
+03:32 +356: v0.3.12/test/device_global_feedback_test.dart: real profile chooses avatar and cover, failed save keeps draft, durable retry and reload preserve both files
+03:34 +357: v0.3.12/test/device_global_feedback_test.dart: real profile chooses avatar and cover, failed save keeps draft, durable retry and reload preserve both files
+03:34 +358: v0.3.12/test/device_global_feedback_test.dart: real profile chooses avatar and cover, failed save keeps draft, durable retry and reload preserve both files
+03:35 +359: v0.3.12/test/campus_composer_test.dart: normal home composer sends school candidate only into class feed
+03:36 +360: v0.3.12/test/campus_composer_test.dart: normal home composer sends school candidate only into class feed
+03:38 +361: v0.3.12/test/campus_composer_test.dart: normal home composer sends school candidate only into class feed
+03:38 +362: v0.3.12/test/campus_composer_test.dart: normal home composer sends school candidate only into class feed
+03:39 +363: v0.3.12/test/campus_composer_test.dart: normal home composer sends school candidate only into class feed
+03:41 +364: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:44 +365: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:44 +366: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:45 +367: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:45 +368: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:46 +369: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:46 +370: v0.3.12/test/campus_publication_repository_test.dart: real server composer route: unknown keeps exact intent across back and retry; typed ACK only then success
+03:46 +371: v0.3.12/test/campus_publication_repository_test.dart: authoritative read ACL independent from write; pagination cursor and foreign class rejection
+03:46 +372: v0.3.12/test/campus_publication_repository_test.dart: real server replies component: error is not empty, muted visitor reads, paging then revoked clears
+03:48 +373: v0.3.12/test/silky_app_integration_test.dart: fast tab interruption changes selection immediately, retains mounted pages and honors in-flight reduce motion
+03:54 +374: v0.3.12/test/silky_app_integration_test.dart: save-error banner stays isolated and remains actionable after rapid reactions
+03:56 +375: All tests passed!

@@ -77,6 +77,8 @@ class _DiscussionArrivalState extends State<DiscussionArrival>
       (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _consider() {
+    // Static replies do not need to subscribe to route and ticker changes.
+    if (widget.cue == null && _clock == null) return;
     if (!_canAnimate) {
       _clock?.stop();
       if (_clock != null) _clock!.value = 1;
@@ -238,6 +240,8 @@ class DiscussionSendMark extends StatelessWidget {
 
 /// Paint only the current authorized label; never preserve an outgoing
 /// private label during a transition.
+// Isolate the two small entry effects. Retain the avatar, message, media
+// and actions when a number moves or the audience tint changes.
 class DiscussionValue extends StatelessWidget {
   const DiscussionValue({super.key, required this.value, required this.style});
   final String value;
@@ -246,16 +250,18 @@ class DiscussionValue extends StatelessWidget {
   Widget build(BuildContext context) {
     if (MediaQuery.disableAnimationsOf(context))
       return Text(value, style: style);
-    return TweenAnimationBuilder<double>(
-      key: ValueKey(value),
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 170),
-      curve: SceneMotion.settle,
-      child: Text(value, style: style),
-      builder: (_, x, child) => ClipRect(
-        child: Transform.translate(
-          offset: Offset(0, (1 - x) * 5),
-          child: child,
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(value),
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 170),
+        curve: SceneMotion.settle,
+        child: Text(value, style: style),
+        builder: (_, x, child) => ClipRect(
+          child: Transform.translate(
+            offset: Offset(0, (1 - x) * 5),
+            child: child,
+          ),
         ),
       ),
     );
@@ -290,21 +296,23 @@ class DiscussionAudience extends StatelessWidget {
       ],
     );
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    return TweenAnimationBuilder<Color?>(
-      key: ValueKey(label),
-      tween: ColorTween(
-        begin: c.blue.withValues(alpha: .13),
-        end: Colors.transparent,
-      ),
-      duration: const Duration(milliseconds: 280),
-      curve: SceneMotion.settle,
-      child: child,
-      builder: (_, color, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(6),
+    return RepaintBoundary(
+      child: TweenAnimationBuilder<Color?>(
+        key: ValueKey(label),
+        tween: ColorTween(
+          begin: c.blue.withValues(alpha: .13),
+          end: Colors.transparent,
         ),
+        duration: const Duration(milliseconds: 280),
+        curve: SceneMotion.settle,
         child: child,
+        builder: (_, color, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: child,
+        ),
       ),
     );
   }

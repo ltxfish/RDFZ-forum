@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'package:tweaxy/widgets/visual/forum_color.dart';
 import 'package:tweaxy/media/attachment_import.dart';
 import 'package:tweaxy/profile/profile_image.dart';
@@ -78,6 +79,47 @@ class SpPost {
   bool get hasVideo => videoFile != null;
   bool get hasMedia =>
       imageAsset != null || imageFile != null || hasVideo || files.isNotEmpty;
+}
+
+/// One profile projection per ForumScope update. Only materialize rows that
+/// the sliver requests. In particular, indexing item keys needs no authors,
+/// dates, engagement counts or media models. Never share across store updates.
+class ProfileRows<T> extends ListBase<SpPost> {
+  ProfileRows(this._load, this._id, this._project, {bool Function(T)? hasMedia})
+    : _hasMedia = hasMedia;
+  final bool Function(T)? _hasMedia;
+
+  // Filter already authorized source records. Materialize SpPost only for
+  // the visible media cells and reuse them on revisits to the same snapshot.
+  late final List<SpPost> media = _selectMedia();
+  List<SpPost> _selectMedia() {
+    final predicate = _hasMedia;
+    if (predicate == null)
+      return where((p) => p.hasMedia).toList(growable: false);
+    final indices = <int>[
+      for (var i = 0; i < _source.length; i++)
+        if (predicate(_source[i])) i,
+    ];
+    return ProfileRows<int>(() => indices, idAt, (i) => this[i]);
+  }
+
+  final List<T> Function() _load;
+  final String Function(T) _id;
+  final SpPost Function(T) _project;
+  late final List<T> _source = _load();
+  final _rows = <int, SpPost>{};
+
+  String idAt(int index) => _id(_source[index]);
+  @override
+  int get length => _source.length;
+  @override
+  SpPost operator [](int index) =>
+      _rows.putIfAbsent(index, () => _project(_source[index]));
+  @override
+  set length(int value) => throw UnsupportedError('Read-only profile');
+  @override
+  void operator []=(int index, SpPost value) =>
+      throw UnsupportedError('Read-only profile');
 }
 
 class SpPerson {

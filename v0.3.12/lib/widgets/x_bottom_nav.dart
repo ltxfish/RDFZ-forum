@@ -122,7 +122,15 @@ class XBottomNav extends StatelessWidget {
     final p = CampusPalette.of(context);
     final double inset = MediaQuery.paddingOf(context).bottom;
     final double h = XNavDims.barHeight + inset;
-    final motion = ShellNavMotion.dockOf(context, currentIndex);
+    // A retained destination has its own fixed semantic selection. Only the
+    // indicator and glyphs follow the live clock, not five gesture/ink trees.
+    final motion = ShellNavMotion.inputOf(context);
+    final retained =
+        !preview &&
+        motion != null &&
+        motion.retainedDestinations &&
+        motion.onDrop != null &&
+        items.length == motion.from.length;
     final ime = motion?.keyboardInset ?? 0;
     final double raw = MediaQuery.disableAnimationsOf(context)
         ? (visibility > .5 ? 1 : 0)
@@ -133,7 +141,7 @@ class XBottomNav extends StatelessWidget {
     final double v = raw * keyboardVisibility;
     final connected =
         motion != null &&
-        motion.selected == currentIndex &&
+        (retained || motion.selected == currentIndex) &&
         items.length == motion.from.length;
     final buttons = Row(
       children: <Widget>[
@@ -169,7 +177,19 @@ class XBottomNav extends StatelessWidget {
     );
     final Widget row = SizedBox(
       height: XNavDims.barHeight,
-      child: connected && motion.onDrop != null
+      child: retained
+          ? Builder(
+              builder: (context) {
+                final current = ShellNavMotion.dockOf(context, currentIndex)!;
+                return _Dock(
+                  motion: current,
+                  active: current.selected == currentIndex,
+                  compose: onCompose != null,
+                  child: buttons,
+                );
+              },
+            )
+          : connected && motion.onDrop != null
           ? _Dock(motion: motion, compose: onCompose != null, child: buttons)
           : Stack(
               fit: StackFit.expand,
@@ -259,17 +279,21 @@ double _dockWeight(double slot, int count, bool compose, int index) =>
 
 class _DockPreview extends InheritedWidget {
   const _DockPreview({
+    required this.motion,
     required this.finger,
     required this.compose,
     required super.child,
   });
+  final ShellNavMotion? motion;
   final ValueListenable<double?> finger;
   final bool compose;
   static _DockPreview? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_DockPreview>();
   @override
   bool updateShouldNotify(_DockPreview oldWidget) =>
-      oldWidget.finger != finger || oldWidget.compose != compose;
+      oldWidget.motion != motion ||
+      oldWidget.finger != finger ||
+      oldWidget.compose != compose;
 }
 
 /// A drag previews selection without creating pages or touching the feed.
@@ -277,10 +301,12 @@ class _DockPreview extends InheritedWidget {
 /// fractional position so the new retained bar can continue the animation.
 class _Dock extends StatefulWidget {
   const _Dock({
+    this.active = true,
     required this.motion,
     required this.child,
     required this.compose,
   });
+  final bool active;
   final ShellNavMotion motion;
   final Widget child;
   final bool compose;
@@ -298,7 +324,20 @@ class _DockState extends State<_Dock> {
   int get _gap => _count ~/ 2;
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
 
+  @override
+  void didUpdateWidget(_Dock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active && !widget.active) {
+      // A different tab can win while this pointer is still down.
+      ++_pointerEpoch;
+      _pointer = null;
+      _ending = false;
+      _finger.value = null;
+    }
+  }
+
   void _track(Offset offset) {
+    if (!widget.active || _pointer == null) return;
     final width = context.size?.width ?? 0;
     if (width <= 0) return;
     final x = _rtl ? width - offset.dx : offset.dx;
@@ -389,25 +428,29 @@ class _DockState extends State<_Dock> {
           fit: StackFit.expand,
           children: [
             IgnorePointer(
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  key: const Key('forum-dock'),
-                  painter: DockSelectionPainter(
-                    widget.motion,
-                    _finger,
-                    widget.compose,
-                    _rtl,
-                    MediaQuery.disableAnimationsOf(context),
-                    p.schoolAccent,
-                    AppearanceScope.maybeOf(context)?.dock ?? DockStyle.capsule,
-                    AppearanceScope.maybeOf(context)?.motion ??
-                        MotionStyle.vivid,
-                    p.isDark,
-                  ),
-                ),
-              ),
+              child: !widget.active
+                  ? const SizedBox.shrink()
+                  : RepaintBoundary(
+                      child: CustomPaint(
+                        key: const Key('forum-dock'),
+                        painter: DockSelectionPainter(
+                          widget.motion,
+                          _finger,
+                          widget.compose,
+                          _rtl,
+                          MediaQuery.disableAnimationsOf(context),
+                          p.schoolAccent,
+                          AppearanceScope.maybeOf(context)?.dock ??
+                              DockStyle.capsule,
+                          AppearanceScope.maybeOf(context)?.motion ??
+                              MotionStyle.vivid,
+                          p.isDark,
+                        ),
+                      ),
+                    ),
             ),
             _DockPreview(
+              motion: widget.active ? widget.motion : null,
               finger: _finger,
               compose: widget.compose,
               child: widget.child,
@@ -608,7 +651,6 @@ class _NavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = CampusPalette.of(context);
-    final preview = _DockPreview.maybeOf(context);
     return Semantics(
       container: true,
       button: true,
@@ -641,38 +683,46 @@ class _NavButton extends StatelessWidget {
                   alignment: Alignment.center,
                   children: <Widget>[
                     if (selectionMotion != null)
-                      // Only icons whose painted weight is changing listen to
-                      // the existing shell clock. A tap updates route semantics
-                      // immediately; its tiny, reversible ink response is paint.
-                      if (preview == null &&
-                          selectionMotion!.from[index] ==
-                              (index == selectionMotion!.selected ? 1.0 : 0.0))
-                        XIcon(
-                          _sharedNavIcon(item.glyph, selected),
-                          size: 22,
-                          color: selected ? p.schoolAccent : p.secondaryText,
-                        )
-                      else
-                        RepaintBoundary(
-                          child: CustomPaint(
-                            key: ValueKey('shell-nav-ink-$index'),
-                            size: const Size.square(22),
-                            painter: ShellNavInkPainter(
-                              motion: selectionMotion!,
-                              index: index,
-                              finger: preview?.finger,
-                              compose: preview?.compose ?? false,
-                              glyph: item.glyph,
-                              inactiveColor: p.secondaryText,
-                              activeColor: p.schoolAccent,
-                              lively:
-                                  !MediaQuery.disableAnimationsOf(context) &&
-                                  (AppearanceScope.maybeOf(context)?.motion ??
-                                          MotionStyle.vivid) ==
-                                      MotionStyle.vivid,
+                      Builder(
+                        builder: (context) {
+                          final preview = _DockPreview.maybeOf(context);
+                          final current = preview == null
+                              ? selectionMotion
+                              : preview.motion;
+                          if (current == null) return const SizedBox.shrink();
+                          if (preview == null &&
+                              current.from[index] ==
+                                  (index == current.selected ? 1.0 : 0.0)) {
+                            return XIcon(
+                              _sharedNavIcon(item.glyph, selected),
+                              size: 22,
+                              color: selected
+                                  ? p.schoolAccent
+                                  : p.secondaryText,
+                            );
+                          }
+                          return RepaintBoundary(
+                            child: CustomPaint(
+                              key: ValueKey('shell-nav-ink-$index'),
+                              size: const Size.square(22),
+                              painter: ShellNavInkPainter(
+                                motion: current,
+                                index: index,
+                                finger: preview?.finger,
+                                compose: preview?.compose ?? false,
+                                glyph: item.glyph,
+                                inactiveColor: p.secondaryText,
+                                activeColor: p.schoolAccent,
+                                lively:
+                                    !MediaQuery.disableAnimationsOf(context) &&
+                                    (AppearanceScope.maybeOf(context)?.motion ??
+                                            MotionStyle.vivid) ==
+                                        MotionStyle.vivid,
+                              ),
                             ),
-                          ),
-                        )
+                          );
+                        },
+                      )
                     else
                       AnimatedSwitcher(
                         duration: MediaQuery.disableAnimationsOf(context)

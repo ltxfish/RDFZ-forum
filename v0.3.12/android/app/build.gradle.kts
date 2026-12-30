@@ -24,10 +24,10 @@ android {
         // Optional, separate UX-review sandbox. Existing release/preview IDs remain unchanged.
         val experiencePreview = providers.gradleProperty("experiencePreview").orNull == "true"
         require(!(parallelInstall && experiencePreview)) { "Choose only one preview package." }
-        if (experiencePreview) applicationIdSuffix = ".preview.ux23"
+        if (experiencePreview) applicationIdSuffix = ".preview.ux27"
         else if (parallelInstall) applicationIdSuffix = ".preview.menu"
         manifestPlaceholders["rdfzAppLabel"] = when {
-            experiencePreview -> "附中论坛·动效版"
+            experiencePreview -> "附中论坛·动效27"
             parallelInstall -> "附中论坛 0.3.12"
             else -> "人大附中论坛（离线）"
         }

@@ -1,3 +1,4 @@
+import 'package:tweaxy/widgets/motion/motion_frame_audit.dart';
 import 'package:tweaxy/theme/forum_backdrop.dart';
 import 'package:tweaxy/widgets/motion/local_receipt.dart';
 import 'package:tweaxy/app/routes.dart';
@@ -16,7 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:tweaxy/widgets/visual/campus_shape.dart';
 import 'package:tweaxy/widgets/visual/campus_identity_badge.dart';
 import 'package:tweaxy/data/campus_restrictions.dart';
-import 'package:tweaxy/data/models.dart' show ForumStore;
+import 'package:tweaxy/data/models.dart' show ForumStore, Reply;
 import 'package:tweaxy/widgets/visual/campus_restriction_notice.dart';
 import 'package:tweaxy/widgets/visual/campus_spacing.dart';
 import 'package:tweaxy/widgets/motion/scene_motion.dart';
@@ -78,6 +79,7 @@ class PostDetailScreen extends StatefulWidget {
     if (seed != null) mediaHeroTag!.detailGif = seed;
     try {
       final route = ForumMaterialPageRoute<void>(
+        threadEntrance: true,
         allowSnapshotting: transfer == null && mediaHeroTag == null,
         retainMediaRouteTiming: transfer != null,
         allowIncomingTakeOver: transfer == null && mediaHeroTag == null,
@@ -123,12 +125,23 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   @override
   void initState() {
     super.initState();
+    MotionFrameAudit.mark(NavigationFrame.thread);
     _scroll.addListener(() {
       final s = _scroll.offset > 0.5;
       _scrolled.value = s;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) CdStore.of(context).markViewed(widget.postId);
+      if (!mounted) return;
+      final store = CdStore.of(context);
+      // This notification only increments the view count. Other screens
+      // still receive it. The options sheet reads the current count on open.
+      // Never swallow a nested change (including a permission revocation).
+      _ownViewRevision = store.forum.changeRevision + 1;
+      try {
+        store.markViewed(widget.postId);
+      } finally {
+        _ownViewRevision = null;
+      }
     });
     if (widget.focusReply) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -137,9 +150,21 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
     }
   }
 
+  ForumStore? _observed;
+  int? _ownViewRevision;
+
+  void _postChanged() {
+    if (_ownViewRevision != _observed!.changeRevision) setState(() {});
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final store = CdStore.of(context).forum;
+    if (!identical(_observed, store)) {
+      _observed?.removeListener(_postChanged);
+      _observed = store..addListener(_postChanged);
+    }
     if (_session == null) {
       _session = CdReplySession(CdStore.of(context).forum, widget.postId);
       _seen = _editor.committedId;
@@ -225,6 +250,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   void dispose() {
     _sendOutcome?.dismiss();
     _arrival?.cancel();
+    _observed?.removeListener(_postChanged);
     _session?.removeListener(_changed);
     _session?.dispose();
     _scroll.dispose();
@@ -304,57 +330,49 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: CdStore.of(context).listenable,
-      builder: (context, _) {
-        final post = CdStore.of(context).post(widget.postId);
-        return Scaffold(
-          backgroundColor: CdColors.of(context).palette.canvas,
-          appBar: AppBar(
-            backgroundColor: CdColors.of(context).bg,
-            surfaceTintColor: Colors.transparent,
-            foregroundColor: CdColors.of(context).text,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            titleSpacing: 4,
-            title: Text('帖子', style: CdText.of(context).title),
-            bottom: PreferredSize(
-              preferredSize: const Size.fromHeight(0.6),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _scrolled,
-                builder: (context, scrolled, _) => Container(
-                  height: 0.6,
-                  color: scrolled
-                      ? CdColors.of(context).divider
-                      : Colors.transparent,
-                ),
-              ),
+    final post = CdStore.of(context).post(widget.postId);
+    return Scaffold(
+      backgroundColor: CdColors.of(context).palette.canvas,
+      appBar: AppBar(
+        backgroundColor: CdColors.of(context).bg,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: CdColors.of(context).text,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleSpacing: 4,
+        title: Text('帖子', style: CdText.of(context).title),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.6),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _scrolled,
+            builder: (context, scrolled, _) => Container(
+              height: 0.6,
+              color: scrolled
+                  ? CdColors.of(context).divider
+                  : Colors.transparent,
             ),
           ),
-          body: post == null
-              ? Center(child: Text('这条帖子已不存在', style: CdText.of(context).muted))
-              : _body(post),
-        );
-      },
+        ),
+      ),
+      body: post == null
+          ? Center(child: Text('这条帖子已不存在', style: CdText.of(context).muted))
+          : _body(post),
     );
   }
 
   Widget _body(CdPost p) {
     final store = CdStore.of(context);
     final canDiscuss = store.canDiscuss(p.id) && _editor.allowed;
-    final replies = canDiscuss
-        ? store
-              .replies(p.id)
-              .where(
-                (r) =>
-                    r.id != _editor.pendingId &&
-                    !(_expandedReply &&
-                        r.id == _editor.committedId &&
-                        r.id != _seen),
-              )
-              .toList()
-        : const <CdReply>[];
-    final replyIndexes = <String, int>{
+    var replies = canDiscuss ? store.replyRows(p.id) : const <Reply>[];
+    final pending = _editor.pendingId;
+    final held = _expandedReply ? _editor.committedId : null;
+    if (canDiscuss && (pending != null || (held != null && held != _seen))) {
+      // Use a filtered copy only during the send/expanded-editor handoff.
+      replies = replies
+          .where((r) => r.id != pending && (r.id != held || held == _seen))
+          .toList(growable: false);
+    }
+    late final replyIndexes = <String, int>{
       for (var i = 0; i < replies.length; i++) replies[i].id: i + 2,
     };
     return Column(
@@ -374,6 +392,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 return false;
               },
               child: ListView.builder(
+                cacheExtent: 8,
                 controller: _scroll,
                 padding: EdgeInsets.zero,
                 itemCount:
@@ -453,7 +472,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                       child: const Center(child: CdEmptyDiscussion()),
                     );
                   }
-                  final r = replies[i - 2];
+                  final r = store.reply(replies[i - 2]);
                   return _ReplyTile(
                     key: ValueKey(r.id),
                     reply: r,
@@ -899,7 +918,9 @@ class _Header extends StatelessWidget {
     );
   }
 
-  static void _more(BuildContext context, CdPost p) {
+  static void _more(BuildContext context, CdPost original) {
+    final p = CdStore.of(context).post(original.id);
+    if (p == null) return;
     showModalBottomSheet<void>(
       context: context,
       sheetAnimationStyle: SceneMotion.sheet(context),

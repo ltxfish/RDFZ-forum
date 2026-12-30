@@ -1,3 +1,4 @@
+import 'package:tweaxy/widgets/motion/motion_frame_audit.dart';
 import 'package:tweaxy/theme/appearance_controller.dart';
 import 'package:tweaxy/theme/appearance_preferences.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class HomeShell extends StatefulWidget {
 
 class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
   int _index = HomeShell.home;
+  int _builtIndex = HomeShell.home;
   late final AnimationController _arrival;
   late final AnimationController _navProgress;
   List<double> _navFrom = const [1, 0, 0, 0];
@@ -343,9 +345,13 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
     };
   });
 
-  Widget _retainedDestination(int index, ForumStore store, bool routeCurrent) {
+  Widget _retainedDestination(
+    int index,
+    ForumStore store,
+    bool routeCurrent,
+    bool nativeUnderlay,
+  ) {
     final selected = index == _index;
-    final nativeUnderlay = ForumNativeReturnBackdrop.visibleOf(context);
     final active = selected && !_drawerOpen && routeCurrent && !nativeUnderlay;
     // The native drawer has a translucent/moving edge, so its selected
     // underlay is genuinely visible. Observe only data there; keep the real
@@ -394,6 +400,10 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    if (_builtIndex != _index) {
+      _builtIndex = _index;
+      MotionFrameAudit.mark(NavigationFrame.tab);
+    }
     final store = ForumScope.read(context);
     final routeCurrent = ModalRoute.isCurrentOf(context) ?? true;
     final drawer = Slots.drawer(context, onSelectTab: select);
@@ -454,15 +464,29 @@ class HomeShellState extends State<HomeShell> with TickerProviderStateMixin {
           body: SafeArea(
             top: false,
             bottom: false,
-            child: IndexedStack(
-              index: _index,
-              children: [
-                for (var i = 0; i < 4; i++)
-                  if (!_visited.contains(i))
-                    const SizedBox.shrink()
-                  else
-                    _retainedDestination(i, store, routeCurrent),
-              ],
+            // Preview visibility affects data/interaction gates only. Keep the
+            // Scaffold, drawer and navigation coordinator out of this update.
+            child: Builder(
+              builder: (context) {
+                final nativeUnderlay = ForumNativeReturnBackdrop.visibleOf(
+                  context,
+                );
+                return IndexedStack(
+                  index: _index,
+                  children: [
+                    for (var i = 0; i < 4; i++)
+                      if (!_visited.contains(i))
+                        const SizedBox.shrink()
+                      else
+                        _retainedDestination(
+                          i,
+                          store,
+                          routeCurrent,
+                          nativeUnderlay,
+                        ),
+                  ],
+                );
+              },
             ),
           ),
         ),

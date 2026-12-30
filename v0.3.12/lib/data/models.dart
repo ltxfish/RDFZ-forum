@@ -426,6 +426,12 @@ class ForumStore extends ChangeNotifier {
   // every mutation while inactive. Never compare IDs alone for read access.
   int _changeRevision = 0;
   int get changeRevision => _changeRevision;
+  int _viewOnlyRevision = -1;
+
+  // A compact list has no inline views counter. Only allow it to skip a
+  // single, known count update. A nested non-view notification always wins.
+  bool onlyViewChangedSince(int previous) =>
+      _changeRevision == previous + 1 && _viewOnlyRevision == _changeRevision;
   @override
   void notifyListeners() {
     _changeRevision++;
@@ -1759,6 +1765,7 @@ class ForumStore extends ChangeNotifier {
   void markViewed(Post p) {
     if (p.groupId != null && !identical(postById(p.id), p)) return;
     p.views++;
+    _viewOnlyRevision = _changeRevision + 1;
     notifyListeners();
   }
 

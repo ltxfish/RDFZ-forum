@@ -139,15 +139,21 @@ class ShellContentArrival extends StatelessWidget {
             !TickerMode.of(context)
         ? const AlwaysStoppedAnimation(Offset.zero)
         : motion.arrival;
-    return CustomPaint(
-      foregroundPainter: motion?.returning == true && motion?.selected == index
-          ? _ReturningTabTint(position, CampusPalette.of(context).background)
-          : null,
-      child: SlideTransition(
-        key: ValueKey('tab-arrival-$index'),
-        position: position,
-        transformHitTests: false,
-        child: child,
+    // The translation and optional tint change on every tick. Keep them
+    // between stable boundaries so neither the surrounding chrome nor the
+    // stationary content has to record a new display list just to move.
+    return RepaintBoundary(
+      child: CustomPaint(
+        foregroundPainter:
+            motion?.returning == true && motion?.selected == index
+            ? _ReturningTabTint(position, CampusPalette.of(context).background)
+            : null,
+        child: SlideTransition(
+          key: ValueKey('tab-arrival-$index'),
+          position: position,
+          transformHitTests: false,
+          child: RepaintBoundary(child: child),
+        ),
       ),
     );
   }

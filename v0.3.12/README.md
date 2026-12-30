@@ -1,6 +1,8 @@
-# 附中论坛 0.3.12+23
+# 附中论坛 · 0.3.12+27 离线测试源码
 
-从上一级目录运行 `bash build_experience_apk.sh`。详见[动效与帧耗时验证](../MOTION-PLUS23.md)。以下内容为旧版本记录。
+[当前改动、待办与性能记录](../MOTION-PLUS27.md) · [增量补丁](../GIT-HANDOFF.md)
+
+从源码根目录运行 bash build_experience_apk.sh 构建独立 arm64 测试包。以下旧版记录仅供参考。
 
 ---
 

@@ -1,0 +1,14 @@
+00:00 +0: loading v0.3.12/tool/quality/plus27_motion_audit_test.dart
+00:00 +0: profile: replay six taps from the clip at 120 Hz
+PROFILE builds=1092 paints=8398 peak=130
+00:01 +1: ordinary reading transition opacity layer lifetime
+LAYERS enter=16 leave=19
+00:01 +2: sparse periodic Android input at 90 Hz
+STEPS 90 2 0.5000,0.5000
+STEPS 90 3 0.3333,0.3333,0.3333
+STEPS 90 4 0.2500,0.2500,0.2500,0.2500
+00:02 +3: sparse periodic Android input at 120 Hz
+STEPS 120 2 0.5000,0.5000
+STEPS 120 3 0.3333,0.3333,0.3333
+STEPS 120 4 0.2500,0.2500,0.2500,0.2500
+00:02 +4: All tests passed!

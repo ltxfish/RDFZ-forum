@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
-# Build canonical RDFZ Forum v0.3.3 arm64 release-mode APK with existing key.
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")" && pwd)"
-[[ -s "$ROOT/keys/debug.keystore" ]] || {
-  echo "A matching developer signing key is required: keys/debug.keystore" >&2
-  echo "Use the explicitly named workflow preview mode for throwaway APKs." >&2
-  exit 1
-}
-cd "$ROOT/v0.3.3"
-T="$(cd "$ROOT/.." && pwd)/tools"
-if [ -d "$T/flutter" ]; then
-  export PATH="$T/flutter/bin:$T/jdk/bin:$PATH" PUB_CACHE="$T/pub-cache"
-  export JAVA_HOME="$T/jdk" ANDROID_HOME="$T/android-sdk" ANDROID_SDK_ROOT="$T/android-sdk"
-  export GRADLE_USER_HOME="$T/gradle-home"
-fi
+cd "$(dirname "$0")/v0.3.12"
+# The default here matches the distributed, side-by-side APK.
+export ORG_GRADLE_PROJECT_parallelInstall="${ORG_GRADLE_PROJECT_parallelInstall:-true}"
 flutter pub get --enforce-lockfile
-flutter build apk --no-pub --release --target-platform android-arm64 "$@"
-ls -la build/app/outputs/flutter-apk/
+flutter build apk --no-pub --release --target-platform android-arm64
+apk="$PWD/build/app/outputs/flutter-apk/app-release.apk"
+bt="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0"
+if [[ -x "$bt/apksigner" && -x "$bt/aapt" ]]; then
+  "$bt/apksigner" verify "$apk"
+  permissions="$("$bt/aapt" dump permissions "$apk")"
+  if grep -q 'android.permission.INTERNET' <<< "$permissions"; then
+    echo "Unexpected INTERNET permission in offline release." >&2
+    exit 1
+  fi
+fi
+printf '%s\n' "$apk"
