@@ -35,9 +35,9 @@ jobs:
           "$bt/apksigner" verify "$file"
           "$bt/aapt" dump permissions "$file" > permissions.txt
           if grep -q 'android.permission.INTERNET' permissions.txt; then exit 1; fi
-          cp "$file" RDFZ-Forum-Plus27-arm64.apk
+          cp "$file" RDFZ-Forum-Plus28-arm64.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: RDFZ-Forum-Plus27-arm64
-          path: v0.3.12/RDFZ-Forum-Plus27-arm64.apk
+          name: RDFZ-Forum-Plus28-arm64
+          path: v0.3.12/RDFZ-Forum-Plus28-arm64.apk
           if-no-files-found: error
