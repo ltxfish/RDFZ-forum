@@ -11,7 +11,7 @@ apk=build/app/outputs/flutter-apk/app-release.apk
 tools="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0"
 if [[ -x "$tools/apksigner" && -x "$tools/aapt" ]]; then
   "$tools/apksigner" verify "$apk"
-  "$tools/aapt" dump badging "$apk" | grep -F "package: name='campus.rdfz.forum.offline.preview.ux27' versionCode='27'" >/dev/null
+  "$tools/aapt" dump badging "$apk" | grep -F "package: name='campus.rdfz.forum.offline.preview.ux27' versionCode='28'" >/dev/null
   permissions="$("$tools/aapt" dump permissions "$apk")"
   if grep -Fq android.permission.INTERNET <<< "$permissions"; then
     printf '%s\n' "Unexpected network permission in offline release." >&2; exit 1

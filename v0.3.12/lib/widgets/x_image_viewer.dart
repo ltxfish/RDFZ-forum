@@ -3,6 +3,7 @@ import 'package:tweaxy/widgets/motion/shell_motion.dart';
 import 'package:tweaxy/widgets/motion/scene_motion.dart';
 import 'package:tweaxy/media/media_contact.dart';
 import 'package:tweaxy/media/gif_handoff.dart';
+import 'package:tweaxy/media/gif_geometry.dart';
 // X-style full-screen image viewer for 人大附中论坛 (campus.rdfz.forum).
 //
 // Features: Hero transition from the post image, black background, pinch /
@@ -96,6 +97,7 @@ class XImageViewer extends StatefulWidget {
     this.access,
     this.initialPreview,
     this.openingGif,
+    this.gifTransition = false,
     this.actions,
     this.actionsListenable,
     this.onMore,
@@ -112,6 +114,7 @@ class XImageViewer extends StatefulWidget {
   final ValueListenable<bool>? access;
   final ImageProvider? initialPreview;
   final GifFrameHandoff? openingGif;
+  final bool gifTransition;
 
   /// Static action state. If like/repost/bookmark should update live while the
   /// viewer is open, pass [actionsListenable] instead (e.g. a ValueNotifier
@@ -164,6 +167,16 @@ class XImageViewer extends StatefulWidget {
     final actual = indexed?.tag ?? heroTag;
     final candidate = actual is PhotoHeroTag ? actual.gifHandoff : null;
     final openingGif = candidate?.claim() == true ? candidate : null;
+    final first = sources.first;
+    final asset = first.startsWith('asset:') || first.startsWith('assets/');
+    final path = first.startsWith('asset:') ? first.substring(6) : first;
+    // Imported GIFs have .img names. Use the existing header result without
+    // doing file I/O on tap. Keep albums on their per-page Hero route.
+    final gif =
+        sources.length == 1 &&
+        (openingGif != null ||
+            (GifHeaderProbe.cached(path, asset: asset)?.isGif ??
+                path.toLowerCase().endsWith('.gif')));
     final access = store == null && authorization == null
         ? null
         : ValueNotifier<bool>(true);
@@ -182,6 +195,7 @@ class XImageViewer extends StatefulWidget {
     final preview = actual is PhotoHeroTag ? actual.thumbnail : null;
     final route = _PhotoViewerRoute(
       reduced: reduced,
+      gif: gif,
       builder: (_) => XImageViewer(
         images: sources,
         initialIndex: (indexed?.index ?? initialIndex).clamp(
@@ -194,12 +208,14 @@ class XImageViewer extends StatefulWidget {
         access: access,
         initialPreview: preview,
         openingGif: openingGif,
+        gifTransition: gif,
         actions: actions,
         actionsListenable: actionsListenable,
         onMore: onMore,
       ),
     );
     try {
+      if (gif) openingGif?.beginViewer();
       await Navigator.of(context).push(route);
       await route.completed;
     } finally {
@@ -223,21 +239,29 @@ class XImageViewer extends StatefulWidget {
 }
 
 /// Share the native predictive-back bridge already used by the video route.
-/// The actual PhotoHero is the transition; no route-sized alpha/snapshot.
+/// GIFs blend over a stationary post. Stills retain the original PhotoHero.
 class _PhotoViewerRoute extends PageRouteBuilder<void> {
-  _PhotoViewerRoute({required WidgetBuilder builder, required bool reduced})
-    : super(
-        opaque: false,
-        barrierColor: Colors.transparent,
-        allowSnapshotting: false,
-        transitionDuration: reduced
-            ? Duration.zero
-            : const Duration(milliseconds: 230),
-        reverseTransitionDuration: reduced
-            ? Duration.zero
-            : const Duration(milliseconds: 190),
-        pageBuilder: (context, _, __) => builder(context),
-      );
+  final bool gif;
+  _PhotoViewerRoute({
+    required WidgetBuilder builder,
+    required bool reduced,
+    required this.gif,
+  }) : super(
+         opaque: false,
+         barrierColor: Colors.transparent,
+         allowSnapshotting: false,
+         transitionDuration: reduced
+             ? Duration.zero
+             : Duration(milliseconds: gif ? 210 : 230),
+         reverseTransitionDuration: reduced
+             ? Duration.zero
+             : Duration(milliseconds: gif ? 170 : 190),
+         pageBuilder: (context, _, __) => builder(context),
+       );
+
+  @override
+  bool canTransitionFrom(TransitionRoute<dynamic> previousRoute) =>
+      !gif && super.canTransitionFrom(previousRoute);
 
   @override
   Widget buildTransitions(
@@ -268,7 +292,7 @@ class _XImageViewerState extends State<XImageViewer>
   bool _chrome = true;
   bool _zoomed = false, _zoomDetail = false, _routeReady = false;
   Animation<double>? _routeAnimation;
-  CurvedAnimation? _heroScrim;
+  CurvedAnimation? _routeOpacity;
   bool _reduced = false;
   Offset _gestureDelta = Offset.zero;
   bool _horizontal = false, _pinching = false;
@@ -384,15 +408,21 @@ class _XImageViewerState extends State<XImageViewer>
     final next = ModalRoute.of(context)?.animation;
     if (next != _routeAnimation) {
       _routeAnimation?.removeStatusListener(_routeChanged);
-      _heroScrim?.dispose();
+      _routeOpacity?.dispose();
       _routeAnimation = next;
       next?.addStatusListener(_routeChanged);
       // Match Flutter's actual HeroFlightManifest geometry travel, including
       // its flipped reverse curve. Raw route time and image size differ
       // strongly in mid-flight; a raw scrim can leave a bright source under
       // an already-large image, or still obscure a nearly returned post.
-      _heroScrim = next == null
+      _routeOpacity = next == null
           ? null
+          : widget.gifTransition
+          ? CurvedAnimation(
+              parent: next,
+              curve: const Interval(0, .78, curve: Cubic(.36, 0, .64, 1)),
+              reverseCurve: const Interval(.1, 1, curve: Curves.easeIn),
+            )
           : CurvedAnimation(
               parent: next,
               curve: Curves.fastOutSlowIn,
@@ -427,7 +457,7 @@ class _XImageViewerState extends State<XImageViewer>
   @override
   void dispose() {
     _routeAnimation?.removeStatusListener(_routeChanged);
-    _heroScrim?.dispose();
+    _routeOpacity?.dispose();
     widget.access?.removeListener(_checkAccess);
     widget.actionsListenable?.removeListener(_actionMetricsChanged);
     _pages.dispose();
@@ -551,7 +581,7 @@ class _XImageViewerState extends State<XImageViewer>
     }
     _dismissing = true;
     _settle.stop();
-    setState(() => _chrome = false);
+    if (!widget.gifTransition) setState(() => _chrome = false);
     Navigator.of(context).maybePop().then((popped) {
       if (!popped && mounted) {
         setState(() {
@@ -609,10 +639,14 @@ class _XImageViewerState extends State<XImageViewer>
       );
     final chromeVisible = _chrome && _dragDy.abs() < 8;
 
-    return PopScope(
+    final gif = widget.gifTransition;
+    final viewer = PopScope(
       canPop: !_zoomed,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
+          if (gif && !_revoked && widget.access?.value != false) {
+            widget.openingGif?.finishViewer();
+          }
           _dismissing = true;
           _settle.stop();
         } else if (_zoomed && !_dismissing) {
@@ -620,18 +654,19 @@ class _XImageViewerState extends State<XImageViewer>
         }
       },
       child: AnimatedBuilder(
-        animation: Listenable.merge([_offset, _routeAnimation]),
+        animation: gif ? _offset : Listenable.merge([_offset, _routeAnimation]),
         builder: (_, child) {
           final anchored =
               widget.heroTag != null || widget.photoTags?.isNotEmpty == true;
-          final route = _reduced
+          final route = _reduced || gif
               ? 1.0
-              : (anchored ? _heroScrim?.value : _routeAnimation?.value) ?? 1.0;
+              : (anchored ? _routeOpacity?.value : _routeAnimation?.value) ??
+                    1.0;
           final drag =
               (1 - _dragDy.abs() / (MediaQuery.sizeOf(context).height * .66))
                   .clamp(.08, 1.0);
-          // Only a color fill is blended against the source page. The crop
-          // shuttle, image pixels and interactive photo remain fully opaque.
+          // For GIFs the entire surface fades together. Don't multiply the
+          // backdrop opacity a second time or reveal the list through it.
           return ColoredBox(
             key: const Key('photo-viewer-scrim'),
             color: Colors.black.withValues(alpha: route * drag),
@@ -703,6 +738,21 @@ class _XImageViewerState extends State<XImageViewer>
             ],
           ),
         ),
+      ),
+    );
+    if (!gif || _reduced || _routeOpacity == null) return viewer;
+    // One route clock and one alpha layer for the GIF, black and controls.
+    // Keep this subtree stable under the transform, including on a quick
+    // reversal. A drag already supplied the user's translation and scale.
+    return FadeTransition(
+      key: const Key('gif-viewer-fade'),
+      opacity: _routeOpacity!,
+      child: ScaleTransition(
+        key: const Key('gif-viewer-scale'),
+        scale: _routeAnimation!
+            .drive(CurveTween(curve: const Cubic(.35, 0, .5, 1)))
+            .drive(Tween(begin: _dragDy.abs() >= 8 ? 1.0 : 1.14, end: 1.0)),
+        child: viewer,
       ),
     );
   }
@@ -842,7 +892,7 @@ class _XImageViewerState extends State<XImageViewer>
     // Avoid two sets of translucent icons fighting over the underlying feed.
     return IgnorePointer(
       ignoring: !visible || !_routeReady,
-      child: _reduced || route == null
+      child: _reduced || widget.gifTransition || route == null
           ? chrome
           : FadeTransition(
               opacity: route.drive(
@@ -880,7 +930,8 @@ class _XImageViewerState extends State<XImageViewer>
         (widget.heroTag == null && widget.postId != null
             ? xImageHeroTag(widget.postId!, i)
             : null);
-    final source = !_routeReady && tagged is PhotoHeroTag
+    final source =
+        !widget.gifTransition && !_routeReady && tagged is PhotoHeroTag
         ? (widget.initialPreview ?? tagged.thumbnail)
         : _viewerImage(widget.images[i]);
     final img = BoundedPhoto(
@@ -891,6 +942,7 @@ class _XImageViewerState extends State<XImageViewer>
       gaplessPlayback: true,
       animateGif: i == _index,
       gifViewerBottomInset: _gifViewerBottomInset(context),
+      gifTransition: widget.gifTransition,
       openingGif: i == _index && i == widget.initialIndex
           ? widget.openingGif
           : null,
@@ -903,7 +955,15 @@ class _XImageViewerState extends State<XImageViewer>
     // A stable viewer-sized endpoint; the shuttle's crop converges onto the
     // contained image without having to wait for a full-resolution decode.
     Widget content = SizedBox.expand(child: img);
-    if (tag != null && !_reduced && i == _index) {
+    if (widget.gifTransition && widget.openingGif != null) {
+      content = GifCaptureScope(
+        controller: widget.openingGif!.viewer,
+        child: content,
+      );
+    } else if (tag != null &&
+        !_reduced &&
+        !widget.gifTransition &&
+        i == _index) {
       content = Hero(
         tag: tag,
         transitionOnUserGestures: true,
@@ -918,7 +978,10 @@ class _XImageViewerState extends State<XImageViewer>
         ),
       );
     }
-    if (tag == null && !_reduced && _routeAnimation != null) {
+    if (tag == null &&
+        !_reduced &&
+        !widget.gifTransition &&
+        _routeAnimation != null) {
       content = FadeTransition(opacity: _routeAnimation!, child: content);
     }
     // Drag offset applies only to the current page.

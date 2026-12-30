@@ -31,6 +31,7 @@ class ControlledGifPhoto extends StatefulWidget {
     this.animate = true,
     this.showControls = true,
     this.viewerBottomInset,
+    this.viewerTransition = false,
     this.retainAuthorizedFrameWhileCovered = false,
     this.authorization,
     this.allowed,
@@ -49,6 +50,7 @@ class ControlledGifPhoto extends StatefulWidget {
   /// Null is the ordinary inline GIF. A fullscreen viewer supplies its real
   /// action/filmstrip safe region and owns the background scrim separately.
   final double? viewerBottomInset;
+  final bool viewerTransition;
   final ui.TargetImageSize Function(int, int) decodeSize;
   final Widget fallback;
   final ImageErrorWidgetBuilder? errorBuilder;
@@ -58,7 +60,9 @@ class ControlledGifPhoto extends StatefulWidget {
   State<ControlledGifPhoto> createState() => _GifState();
 }
 
-class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
+class _GifState extends State<ControlledGifPhoto>
+    with WidgetsBindingObserver
+    implements GifFrameOwner {
   bool? _gif;
   bool _manual = false,
       _paused = false,
@@ -74,7 +78,6 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
   double _fraction = 0, _physicalFraction = 0;
   bool _tickerEnabled = true,
       _routeCurrent = true,
-      _routeOffstage = false,
       _detached = false,
       _allowed = true;
   bool _permission() {
@@ -117,6 +120,9 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
   static const _openingFrameLimit = 16;
   static const _openingPixelWorkLimit = 8 * 1024 * 1024;
   ui.Codec? _codec;
+  bool _nativeSize = false;
+  bool _transferred = false;
+  Duration? _paintedAt;
   // A decoded GIF advances only its image leaf. Controls and semantics keep
   // their existing widget identities during steady playback.
   final _pixels = ValueNotifier<ui.Image?>(null);
@@ -136,6 +142,9 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
   final _scrolls = <ScrollPosition>{};
   final _routes = <Animation<double>>{};
   ModalRoute<dynamic>? _ownerRoute;
+  // HeroController restores offstage after layout. The inherited route may
+  // not rebuild at that point, so read it live when measuring visibility.
+  bool get _routeOffstage => _ownerRoute?.offstage == true;
   String get _key => '${widget.asset}:${widget.source}';
   bool get _visible =>
       mounted &&
@@ -178,15 +187,99 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     unawaited(MediaPlaybackPreferences.ensureLoaded());
   }
 
-  GifOpeningSnapshot? _snapshot() {
+  // While the viewer is leaving, keep painting its last legal frame. A
+  // sheet, another route, lifecycle loss or revocation must still clear it.
+  bool get _leavingViewer =>
+      widget.viewerTransition &&
+      _foreground &&
+      _allowed &&
+      _tickerEnabled &&
+      !_routeOffstage &&
+      _ownerRoute?.animation?.status == AnimationStatus.reverse;
+
+  @override
+  GifOpeningSnapshot? snapshot({bool departing = false}) {
     final frame = _frame;
     if (!mounted ||
-        !(_visible || (_foreground && _canRetainCoveredFrame)) ||
+        !(_visible ||
+            (_foreground && _canRetainCoveredFrame) ||
+            (departing && _foreground && widget.viewerTransition)) ||
         _gif != true ||
         frame == null ||
         !_permission())
       return null;
-    return (image: frame.clone(), frameIndex: _displayIndex);
+    return (
+      image: frame.clone(),
+      frameIndex: _displayIndex,
+      sourceKey: _key,
+      playing: _active,
+    );
+  }
+
+  @override
+  GifPlayback? takePlayback() {
+    final codec = _codec, next = _nextFrame;
+    if (!mounted ||
+        !_foreground ||
+        !_permission() ||
+        !_nativeSize ||
+        !_active ||
+        _loading ||
+        _frameBusy ||
+        codec == null ||
+        next == null) {
+      return null;
+    }
+    _codec = null;
+    _nextFrame = null;
+    _transferred = true;
+    _release(clear: false);
+    final now = WidgetsBinding.instance.currentSystemFrameTimeStamp;
+    return (
+      codec: codec,
+      next: next,
+      index: _index,
+      loops: _loops,
+      deadline: (_paintedAt ?? now) + _delay,
+    );
+  }
+
+  void _adopt(GifPlayback playback) {
+    _codec = playback.codec;
+    _nextFrame = playback.next;
+    _loops = playback.loops;
+    _index = playback.index;
+    // Across navigation keep the portion of the frame that is still due.
+    // Restarting the entire delay here visibly stalls a low frame rate GIF.
+    _delay = _bounded(
+      playback.deadline - WidgetsBinding.instance.currentSystemFrameTimeStamp,
+    );
+    _nativeSize = _hasDecodedOnce = true;
+    _resumeVisible = false;
+  }
+
+  @override
+  void restorePlayback(GifOpeningSnapshot frame, GifFrameOwner sender) {
+    // Don't change an explicitly paused post, or put viewer-resolution
+    // pixels in an inline widget that had a smaller decode budget.
+    if (!mounted ||
+        !_foreground ||
+        !_canRetainCoveredFrame ||
+        !_permission() ||
+        _paused ||
+        _ended ||
+        _singleFrame ||
+        _key != frame.sourceKey ||
+        _frame!.width != frame.image.width ||
+        _frame!.height != frame.image.height) {
+      return;
+    }
+    _release(clear: false);
+    _replace(frame.image.clone(), frame.frameIndex);
+    final playback = _staticMode ? null : sender.takePlayback();
+    if (playback != null) _adopt(playback);
+    // The post can restart only after Navigator makes it current again.
+    _resumeVisible = true;
   }
 
   @override
@@ -196,7 +289,7 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     if (!identical(capture, _capture)) {
       _capture?.unbind(this);
       _capture = capture;
-      capture?.bind(this, _snapshot);
+      capture?.bind(this);
     }
     final pull = PullMotionScope.maybeOf(context);
     if (!identical(_pullMotion, pull)) {
@@ -214,6 +307,7 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     _tickerEnabled = TickerMode.of(context);
     _routeCurrent = ModalRoute.isCurrentOf(context) ?? true;
     _gate = _tickerEnabled && _routeCurrent;
+    if (_gate) _transferred = false;
     // A known mounted source returning to the current route need not wait
     // another settling delay once sufficiently visible. Public authorized
     // underlays may keep one pixels-only frame, never their decoder/timer.
@@ -226,7 +320,6 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     _detached = life == AppLifecycleState.detached;
     final route = ModalRoute.of(context), found = <ScrollPosition>{};
     _ownerRoute = route;
-    _routeOffstage = route?.offstage == true;
     final now = <Animation<double>>{
       if (route?.animation != null) route!.animation!,
       if (route?.secondaryAnimation != null) route!.secondaryAnimation!,
@@ -267,10 +360,12 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
       });
     }
     if (!_gate || !_foreground) {
-      _release(clear: !_canRetainCoveredFrame);
+      _release(clear: !_canRetainCoveredFrame && !_leavingViewer);
       // Hero may briefly lay out the incoming route Offstage to measure it.
       // That is not a real cover event. Clear only on actual cover/background.
-      if (!_foreground || route?.offstage != true) widget.openingGif?.clear();
+      if (!_leavingViewer && (!_foreground || route?.offstage != true)) {
+        widget.openingGif?.clear();
+      }
     }
     _schedule();
   }
@@ -401,11 +496,24 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
             .toDouble();
     }
     _physicalFraction = fraction;
+    if (_frame != null && _active) {
+      _paintedAt ??= WidgetsBinding.instance.currentSystemFrameTimeStamp;
+    }
     final routeSettled = _routes.every((a) => !a.isAnimating);
-    _fraction = _gate && _foreground && routeSettled ? fraction : 0;
+    final viewerInMotion =
+        widget.viewerTransition &&
+        !_routeOffstage &&
+        _ownerRoute?.secondaryAnimation?.isDismissed == true &&
+        (_frame != null ||
+            (_ownerRoute?.animation?.status == AnimationStatus.forward &&
+                widget.openingGif?.playing != false));
+    _fraction = _gate && _foreground && (routeSettled || viewerInMotion)
+        ? fraction
+        : 0;
     if (!_visible) {
       final retain =
-          _canRetainCoveredFrame && (!_gate || !_foreground || !routeSettled);
+          _leavingViewer ||
+          (_canRetainCoveredFrame && (!_gate || !_foreground || !routeSettled));
       final changed =
           _active ||
           _codec != null ||
@@ -424,6 +532,17 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
       return;
     }
     if (_gif != true || _failure != null) return;
+    final opening = widget.openingGif;
+    if (widget.viewerTransition && _frame == null && opening != null) {
+      final playback = opening.takePlayback(_key);
+      if (playback != null) {
+        _adopt(playback);
+        _replace(opening.value!.clone(), opening.frameIndex);
+        // Manual playback under Data Saver doesn't grant autoplay in a new
+        // viewer. Keep the tapped pixels without starting a second codec.
+        if (_staticMode) _release(clear: false);
+      }
+    }
     if (!_want && _active) {
       _timer?.cancel();
       _timer = null;
@@ -439,7 +558,9 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     }
     if (_frame == null || _want) {
       if (_codec == null && !_loading && _settle == null) {
-        if ((_resumeVisible || widget.openingGif?.value != null) &&
+        if ((_resumeVisible ||
+                widget.openingGif?.value != null ||
+                widget.viewerTransition) &&
             _fraction >= .60) {
           _resumeVisible = false;
           unawaited(_open());
@@ -517,9 +638,14 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
         buffer.dispose();
         return;
       }
+      int? nativeWidth, nativeHeight;
       final codec = await ui.instantiateImageCodecWithSize(
         buffer,
-        getTargetSize: widget.decodeSize,
+        getTargetSize: (width, height) {
+          nativeWidth = width;
+          nativeHeight = height;
+          return widget.decodeSize(width, height);
+        },
       );
       if (!mounted || !_visible || generation != _epoch) {
         codec.dispose();
@@ -582,6 +708,9 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
         return;
       }
       _hasDecodedOnce = true;
+      _nativeSize =
+          first.image.width == nativeWidth &&
+          first.image.height == nativeHeight;
       _singleFrame = codec.frameCount == 1;
       _restartFromBeginning = false;
       _delay = _bounded(first.duration);
@@ -676,6 +805,7 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
 
   void _replace(ui.Image image, int displayedIndex) {
     final before = _frame;
+    _paintedAt = null;
     _displayIndex = displayedIndex;
     _pixels.value = image;
     // Only arrival of the first actual pixel changes control availability.
@@ -708,6 +838,7 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     _nextFrame?.image.dispose();
     _nextFrame = null;
     if (clear) {
+      _transferred = false;
       _tabExpiry?.cancel();
       _tabExpiry = null;
     }
@@ -817,9 +948,12 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
     if (!_allowed) return const SizedBox.expand();
     if (_gif == false) return widget.fallback;
     _schedule();
+    // The covered owner hands off its timer, not an explicit Pause command.
+    // Keep its glyph still while the two surfaces are blended.
+    final playing = _active || (_transferred && !_routeCurrent);
     final label = _failure != null
         ? '重试 GIF'
-        : _active
+        : playing
         ? '暂停 GIF'
         : _manualPending
         ? '取消播放 GIF'
@@ -847,7 +981,10 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
                   (_failure == null ? widget.loadingPlaceholder : null) ??
                   const SizedBox.expand();
               final handoff = widget.openingGif;
-              if (handoff == null || !_gate || !_foreground || _failure != null)
+              if (handoff == null ||
+                  (!_gate && !_leavingViewer) ||
+                  !_foreground ||
+                  _failure != null)
                 return placeholder;
               return ValueListenableBuilder<ui.Image?>(
                 valueListenable: handoff,
@@ -917,7 +1054,7 @@ class _GifState extends State<ControlledGifPhoto> with WidgetsBindingObserver {
                                 MediaStateGlyph(
                                   _failure != null
                                       ? Icons.refresh
-                                      : _active
+                                      : playing
                                       ? Icons.pause
                                       : _manualPending
                                       ? Icons.close_rounded

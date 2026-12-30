@@ -27,7 +27,7 @@ android {
         if (experiencePreview) applicationIdSuffix = ".preview.ux27"
         else if (parallelInstall) applicationIdSuffix = ".preview.menu"
         manifestPlaceholders["rdfzAppLabel"] = when {
-            experiencePreview -> "附中论坛·动效27"
+            experiencePreview -> "附中论坛·动效28"
             parallelInstall -> "附中论坛 0.3.12"
             else -> "人大附中论坛（离线）"
         }

@@ -124,6 +124,7 @@ class BoundedPhoto extends StatelessWidget {
     this.animateGif = true,
     this.showGifControls = true,
     this.gifViewerBottomInset,
+    this.gifTransition = false,
     this.retainAuthorizedGifFrameWhileCovered = false,
     this.gifAuthorization,
     this.gifAllowed,
@@ -144,6 +145,7 @@ class BoundedPhoto extends StatelessWidget {
   /// Fullscreen's existing chrome owns this space. Inline GIF controls and
   /// their background remain unchanged when the inset is absent.
   final double? gifViewerBottomInset;
+  final bool gifTransition;
   final bool retainAuthorizedGifFrameWhileCovered;
   final Listenable? gifAuthorization;
   final bool Function()? gifAllowed;
@@ -228,6 +230,7 @@ class BoundedPhoto extends StatelessWidget {
             animate: animateGif,
             showControls: showGifControls,
             viewerBottomInset: gifViewerBottomInset,
+            viewerTransition: gifTransition,
             retainAuthorizedFrameWhileCovered:
                 retainAuthorizedGifFrameWhileCovered,
             authorization: gifAuthorization,

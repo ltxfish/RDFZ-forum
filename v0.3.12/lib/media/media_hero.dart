@@ -359,7 +359,9 @@ class _MediaPhotoAnchorState extends State<MediaPhotoAnchor> {
         onTap: () {
           tag.thumbnail = provider;
           final captured = capture.capture();
-          final seed = captured == null ? null : GifFrameHandoff(captured);
+          final seed = captured == null
+              ? null
+              : GifFrameHandoff(captured, anchor: capture);
           if (seed != null) tag.gifHandoff = seed;
           try {
             widget.onOpen(tag);

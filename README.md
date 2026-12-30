@@ -1,8 +1,8 @@
-# 附中论坛 · 0.3.12+27 离线测试源码
+# 附中论坛 · 0.3.12+28 离线测试源码
 
-[当前改动、待办与性能记录](MOTION-PLUS27.md) · [增量补丁](GIT-HANDOFF.md)
+[GIF 全屏转场、解码与复测](MOTION-PLUS28.md) · [上版点帖动效](PLUS27-ENTRY-REVIEW.md)
 
-从源码根目录运行 bash build_experience_apk.sh 构建独立 arm64 测试包。以下旧版记录仅供参考。
+从源码根目录运行 `bash build_experience_apk.sh` 构建 arm64 体验包。动效 28 沿用动效 27 的应用 ID。相同签名可以覆盖升级，本地重新构建会使用本机测试签名。请保留原有数据。以下为历史版本记录。
 
 ---
 
