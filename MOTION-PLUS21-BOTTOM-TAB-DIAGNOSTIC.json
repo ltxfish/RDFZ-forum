@@ -1,0 +1,2219 @@
+{
+  "scope": "Same original six dispatched bottom taps, instrumented normal Flutter software debug host. Debug paintChild dispatch is not actual GPU/raster draw calls. Callback/lookup overhead and frame-count variation confound absolute times; per-tap low-N p95 descriptive. Not physical device or uninstrumented ABBA.",
+  "same_geometry": true,
+  "valid_actual_hit_and_accepted": {
+    "old-1": true,
+    "new-1": true,
+    "new-2": true,
+    "old-2": true
+  },
+  "counts_enabled": {
+    "old-1": true,
+    "new-1": true,
+    "new-2": true,
+    "old-2": true
+  },
+  "per_action": [
+    {
+      "sequence": 0,
+      "label": "搜索",
+      "runs": {
+        "old-1": {
+          "kind": "first-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 1083054,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 1218534,
+          "lookup_us": 18358,
+          "extra_hit_check_us": 45679,
+          "up_dispatch_sync_us": 28950,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 919824,
+            "p95_us": 919824,
+            "p99_us": 919824,
+            "max_us": 919824
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 97758,
+            "p95_us": 97758,
+            "p99_us": 97758,
+            "max_us": 97758
+          },
+          "vsync_frame_n": 1,
+          "builds": 1071,
+          "initial_builds": 1071,
+          "paint_dispatches": 1251,
+          "builds_per_unaligned_frame": 535.5,
+          "paint_dispatches_per_unaligned_frame": 625.5,
+          "by_owner_activity": {
+            "paint-dispatch/tab-0/selected": 211,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/not-selected": 392,
+            "build/tab-1/selected": 639,
+            "paint-dispatch/tab-0/not-selected": 470,
+            "paint-dispatch/outside-shell/not-selected": 27,
+            "paint-dispatch/root-shell/not-selected": 9,
+            "paint-dispatch/tab-1/selected": 534
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 662,
+            "tab-0/cached-or-layer-update-boundary": 15,
+            "tab-0/dirty-boundary": 4,
+            "outside-shell/non-boundary": 26,
+            "root-shell/non-boundary": 9,
+            "tab-1/non-boundary": 513,
+            "tab-1/dirty-boundary": 21,
+            "outside-shell/cached-or-layer-update-boundary": 1
+          }
+        },
+        "new-1": {
+          "kind": "first-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 1112059,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 1398868,
+          "lookup_us": 54225,
+          "extra_hit_check_us": 38841,
+          "up_dispatch_sync_us": 22301,
+          "frame_n": 1,
+          "ui_us_descriptive": {
+            "n": 1,
+            "p50_us": 1061248,
+            "p95_us": 1061248,
+            "p99_us": 1061248,
+            "max_us": 1061248
+          },
+          "raster_us_descriptive": {
+            "n": 1,
+            "p50_us": 22777,
+            "p95_us": 22777,
+            "p99_us": 22777,
+            "max_us": 22777
+          },
+          "vsync_frame_n": 1,
+          "builds": 1072,
+          "initial_builds": 1072,
+          "paint_dispatches": 1041,
+          "builds_per_unaligned_frame": 1072.0,
+          "paint_dispatches_per_unaligned_frame": 1041.0,
+          "by_owner_activity": {
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/not-selected": 391,
+            "build/tab-1/selected": 639,
+            "paint-dispatch/tab-0/not-selected": 470,
+            "paint-dispatch/outside-shell/not-selected": 27,
+            "paint-dispatch/root-shell/not-selected": 10,
+            "paint-dispatch/tab-1/selected": 534
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 459,
+            "tab-0/cached-or-layer-update-boundary": 7,
+            "tab-0/dirty-boundary": 4,
+            "outside-shell/non-boundary": 26,
+            "root-shell/non-boundary": 10,
+            "tab-1/non-boundary": 513,
+            "tab-1/dirty-boundary": 21,
+            "outside-shell/cached-or-layer-update-boundary": 1
+          }
+        },
+        "new-2": {
+          "kind": "first-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 804317,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 880714,
+          "lookup_us": 11351,
+          "extra_hit_check_us": 8870,
+          "up_dispatch_sync_us": 9133,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 697622,
+            "p95_us": 697622,
+            "p99_us": 697622,
+            "max_us": 697622
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 59792,
+            "p95_us": 59792,
+            "p99_us": 59792,
+            "max_us": 59792
+          },
+          "vsync_frame_n": 1,
+          "builds": 1072,
+          "initial_builds": 1072,
+          "paint_dispatches": 1252,
+          "builds_per_unaligned_frame": 536.0,
+          "paint_dispatches_per_unaligned_frame": 626.0,
+          "by_owner_activity": {
+            "paint-dispatch/tab-0/selected": 211,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/not-selected": 391,
+            "build/tab-1/selected": 639,
+            "paint-dispatch/tab-0/not-selected": 470,
+            "paint-dispatch/outside-shell/not-selected": 27,
+            "paint-dispatch/root-shell/not-selected": 10,
+            "paint-dispatch/tab-1/selected": 534
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 662,
+            "tab-0/cached-or-layer-update-boundary": 15,
+            "tab-0/dirty-boundary": 4,
+            "outside-shell/non-boundary": 26,
+            "root-shell/non-boundary": 10,
+            "tab-1/non-boundary": 513,
+            "tab-1/dirty-boundary": 21,
+            "outside-shell/cached-or-layer-update-boundary": 1
+          }
+        },
+        "old-2": {
+          "kind": "first-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 688883,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 813472,
+          "lookup_us": 20341,
+          "extra_hit_check_us": 19433,
+          "up_dispatch_sync_us": 24631,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 549752,
+            "p95_us": 549752,
+            "p99_us": 549752,
+            "max_us": 549752
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 62671,
+            "p95_us": 62671,
+            "p99_us": 62671,
+            "max_us": 62671
+          },
+          "vsync_frame_n": 1,
+          "builds": 1071,
+          "initial_builds": 1071,
+          "paint_dispatches": 1251,
+          "builds_per_unaligned_frame": 535.5,
+          "paint_dispatches_per_unaligned_frame": 625.5,
+          "by_owner_activity": {
+            "paint-dispatch/tab-0/selected": 211,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/not-selected": 392,
+            "build/tab-1/selected": 639,
+            "paint-dispatch/tab-0/not-selected": 470,
+            "paint-dispatch/outside-shell/not-selected": 27,
+            "paint-dispatch/root-shell/not-selected": 9,
+            "paint-dispatch/tab-1/selected": 534
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 662,
+            "tab-0/cached-or-layer-update-boundary": 15,
+            "tab-0/dirty-boundary": 4,
+            "outside-shell/non-boundary": 26,
+            "root-shell/non-boundary": 9,
+            "tab-1/non-boundary": 513,
+            "tab-1/dirty-boundary": 21,
+            "outside-shell/cached-or-layer-update-boundary": 1
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 1,
+      "label": "收藏",
+      "runs": {
+        "old-1": {
+          "kind": "first-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 555921,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 653152,
+          "lookup_us": 6508,
+          "extra_hit_check_us": 7987,
+          "up_dispatch_sync_us": 6936,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 499397,
+            "p95_us": 499397,
+            "p99_us": 499397,
+            "max_us": 499397
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 33196,
+            "p95_us": 33196,
+            "p99_us": 33196,
+            "max_us": 33196
+          },
+          "vsync_frame_n": 2,
+          "builds": 481,
+          "initial_builds": 481,
+          "paint_dispatches": 514,
+          "builds_per_unaligned_frame": 240.5,
+          "paint_dispatches_per_unaligned_frame": 257.0,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 5,
+            "paint-dispatch/tab-1/selected": 108,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-1/not-selected": 109,
+            "build/tab-2/selected": 311,
+            "paint-dispatch/tab-2/selected": 332,
+            "paint-dispatch/no-widget-creator/not-selected": 2
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 101,
+            "tab-1/cached-or-layer-update-boundary": 7,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-2/non-boundary": 319,
+            "tab-2/dirty-boundary": 13,
+            "no-widget-creator/dirty-boundary": 2
+          }
+        },
+        "new-1": {
+          "kind": "first-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 570784,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 640342,
+          "lookup_us": 2230,
+          "extra_hit_check_us": 5557,
+          "up_dispatch_sync_us": 4803,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 405305,
+            "p95_us": 405305,
+            "p99_us": 405305,
+            "max_us": 405305
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 30983,
+            "p95_us": 30983,
+            "p99_us": 30983,
+            "max_us": 30983
+          },
+          "vsync_frame_n": 2,
+          "builds": 483,
+          "initial_builds": 483,
+          "paint_dispatches": 516,
+          "builds_per_unaligned_frame": 241.5,
+          "paint_dispatches_per_unaligned_frame": 258.0,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 5,
+            "paint-dispatch/tab-1/selected": 108,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-1/not-selected": 109,
+            "build/tab-2/selected": 311,
+            "paint-dispatch/tab-2/selected": 332,
+            "paint-dispatch/no-widget-creator/not-selected": 2
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 101,
+            "tab-1/cached-or-layer-update-boundary": 7,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-2/non-boundary": 319,
+            "tab-2/dirty-boundary": 13,
+            "no-widget-creator/dirty-boundary": 2
+          }
+        },
+        "new-2": {
+          "kind": "first-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 308517,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 367222,
+          "lookup_us": 5481,
+          "extra_hit_check_us": 5106,
+          "up_dispatch_sync_us": 4939,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 282051,
+            "p95_us": 282051,
+            "p99_us": 282051,
+            "max_us": 282051
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 25444,
+            "p95_us": 25444,
+            "p99_us": 25444,
+            "max_us": 25444
+          },
+          "vsync_frame_n": 2,
+          "builds": 483,
+          "initial_builds": 483,
+          "paint_dispatches": 516,
+          "builds_per_unaligned_frame": 241.5,
+          "paint_dispatches_per_unaligned_frame": 258.0,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 5,
+            "paint-dispatch/tab-1/selected": 108,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-1/not-selected": 109,
+            "build/tab-2/selected": 311,
+            "paint-dispatch/tab-2/selected": 332,
+            "paint-dispatch/no-widget-creator/not-selected": 2
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 101,
+            "tab-1/cached-or-layer-update-boundary": 7,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-2/non-boundary": 319,
+            "tab-2/dirty-boundary": 13,
+            "no-widget-creator/dirty-boundary": 2
+          }
+        },
+        "old-2": {
+          "kind": "first-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 326662,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 382647,
+          "lookup_us": 7640,
+          "extra_hit_check_us": 3897,
+          "up_dispatch_sync_us": 4187,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 267430,
+            "p95_us": 267430,
+            "p99_us": 267430,
+            "max_us": 267430
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 36495,
+            "p95_us": 36495,
+            "p99_us": 36495,
+            "max_us": 36495
+          },
+          "vsync_frame_n": 2,
+          "builds": 481,
+          "initial_builds": 481,
+          "paint_dispatches": 514,
+          "builds_per_unaligned_frame": 240.5,
+          "paint_dispatches_per_unaligned_frame": 257.0,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 5,
+            "paint-dispatch/tab-1/selected": 108,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-1/not-selected": 109,
+            "build/tab-2/selected": 311,
+            "paint-dispatch/tab-2/selected": 332,
+            "paint-dispatch/no-widget-creator/not-selected": 2
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 101,
+            "tab-1/cached-or-layer-update-boundary": 7,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-2/non-boundary": 319,
+            "tab-2/dirty-boundary": 13,
+            "no-widget-creator/dirty-boundary": 2
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 2
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "label": "我的",
+      "runs": {
+        "old-1": {
+          "kind": "first-visit",
+          "owner_before": 2,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 320569,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 447254,
+          "lookup_us": 1342,
+          "extra_hit_check_us": 12418,
+          "up_dispatch_sync_us": 7220,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 273546,
+            "p95_us": 273546,
+            "p99_us": 273546,
+            "max_us": 273546
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 20049,
+            "p95_us": 20049,
+            "p99_us": 20049,
+            "max_us": 20049
+          },
+          "vsync_frame_n": 2,
+          "builds": 502,
+          "initial_builds": 502,
+          "paint_dispatches": 536,
+          "builds_per_unaligned_frame": 251.0,
+          "paint_dispatches_per_unaligned_frame": 268.0,
+          "by_owner_activity": {
+            "build/tab-1/not-selected": 44,
+            "build/tab-2/selected": 20,
+            "paint-dispatch/tab-2/selected": 190,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-2/not-selected": 123,
+            "build/tab-3/selected": 275,
+            "paint-dispatch/tab-3/selected": 274
+          },
+          "boundary_kinds": {
+            "tab-2/non-boundary": 181,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-2/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-3/non-boundary": 263,
+            "tab-3/dirty-boundary": 11
+          }
+        },
+        "new-1": {
+          "kind": "first-visit",
+          "owner_before": 2,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 251097,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 305580,
+          "lookup_us": 2796,
+          "extra_hit_check_us": 3362,
+          "up_dispatch_sync_us": 6394,
+          "frame_n": 1,
+          "ui_us_descriptive": {
+            "n": 1,
+            "p50_us": 216492,
+            "p95_us": 216492,
+            "p99_us": 216492,
+            "max_us": 216492
+          },
+          "raster_us_descriptive": {
+            "n": 1,
+            "p50_us": 19013,
+            "p95_us": 19013,
+            "p99_us": 19013,
+            "max_us": 19013
+          },
+          "vsync_frame_n": 1,
+          "builds": 491,
+          "initial_builds": 491,
+          "paint_dispatches": 327,
+          "builds_per_unaligned_frame": 491.0,
+          "paint_dispatches_per_unaligned_frame": 327.0,
+          "by_owner_activity": {
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-2/not-selected": 128,
+            "build/tab-3/selected": 277,
+            "build/tab-1/not-selected": 44,
+            "paint-dispatch/tab-2/not-selected": 15,
+            "paint-dispatch/outside-shell/not-selected": 27,
+            "paint-dispatch/root-shell/not-selected": 10,
+            "paint-dispatch/tab-3/selected": 275
+          },
+          "boundary_kinds": {
+            "tab-2/non-boundary": 15,
+            "outside-shell/non-boundary": 26,
+            "root-shell/non-boundary": 10,
+            "tab-3/non-boundary": 264,
+            "tab-3/dirty-boundary": 11,
+            "outside-shell/cached-or-layer-update-boundary": 1
+          }
+        },
+        "new-2": {
+          "kind": "first-visit",
+          "owner_before": 2,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 280428,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 357043,
+          "lookup_us": 1517,
+          "extra_hit_check_us": 4433,
+          "up_dispatch_sync_us": 9676,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 241871,
+            "p95_us": 241871,
+            "p99_us": 241871,
+            "max_us": 241871
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 15986,
+            "p95_us": 15986,
+            "p99_us": 15986,
+            "max_us": 15986
+          },
+          "vsync_frame_n": 2,
+          "builds": 506,
+          "initial_builds": 506,
+          "paint_dispatches": 539,
+          "builds_per_unaligned_frame": 253.0,
+          "paint_dispatches_per_unaligned_frame": 269.5,
+          "by_owner_activity": {
+            "build/tab-1/not-selected": 44,
+            "build/tab-2/selected": 20,
+            "paint-dispatch/tab-2/selected": 190,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-2/not-selected": 123,
+            "build/tab-3/selected": 277,
+            "paint-dispatch/tab-3/selected": 275
+          },
+          "boundary_kinds": {
+            "tab-2/non-boundary": 181,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "tab-2/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-3/non-boundary": 264,
+            "tab-3/dirty-boundary": 11
+          }
+        },
+        "old-2": {
+          "kind": "first-visit",
+          "owner_before": 2,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 186213,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 322826,
+          "lookup_us": 3709,
+          "extra_hit_check_us": 12383,
+          "up_dispatch_sync_us": 5452,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 148114,
+            "p95_us": 148114,
+            "p99_us": 148114,
+            "max_us": 148114
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 14019,
+            "p95_us": 14019,
+            "p99_us": 14019,
+            "max_us": 14019
+          },
+          "vsync_frame_n": 2,
+          "builds": 502,
+          "initial_builds": 502,
+          "paint_dispatches": 536,
+          "builds_per_unaligned_frame": 251.0,
+          "paint_dispatches_per_unaligned_frame": 268.0,
+          "by_owner_activity": {
+            "build/tab-1/not-selected": 44,
+            "build/tab-2/selected": 20,
+            "paint-dispatch/tab-2/selected": 190,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-2/not-selected": 123,
+            "build/tab-3/selected": 275,
+            "paint-dispatch/tab-3/selected": 274
+          },
+          "boundary_kinds": {
+            "tab-2/non-boundary": 181,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-2/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-3/non-boundary": 263,
+            "tab-3/dirty-boundary": 11
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "tab-3/MediaQuery",
+            "old": [
+              1,
+              1
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "tab-3/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "tab-3/MediaQuery",
+            "old": [
+              1,
+              1
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "tab-3/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "tab-3/RenderPadding",
+            "old": [
+              11,
+              11
+            ],
+            "new": [
+              12,
+              12
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              2
+            ],
+            "increase_gap": 1
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "label": "首页",
+      "runs": {
+        "old-1": {
+          "kind": "retained-visit",
+          "owner_before": 3,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 129525,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 167662,
+          "lookup_us": 2277,
+          "extra_hit_check_us": 4329,
+          "up_dispatch_sync_us": 4456,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 96162,
+            "p95_us": 96162,
+            "p99_us": 96162,
+            "max_us": 96162
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 59091,
+            "p95_us": 59091,
+            "p99_us": 59091,
+            "max_us": 59091
+          },
+          "vsync_frame_n": 2,
+          "builds": 556,
+          "initial_builds": 556,
+          "paint_dispatches": 697,
+          "builds_per_unaligned_frame": 278.0,
+          "paint_dispatches_per_unaligned_frame": 348.5,
+          "by_owner_activity": {
+            "build/tab-2/not-selected": 18,
+            "build/tab-3/selected": 6,
+            "paint-dispatch/tab-3/selected": 106,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/selected": 383,
+            "build/tab-3/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-3/non-boundary": 100,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-3/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "new-1": {
+          "kind": "retained-visit",
+          "owner_before": 3,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 116604,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 167265,
+          "lookup_us": 4193,
+          "extra_hit_check_us": 2824,
+          "up_dispatch_sync_us": 9380,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 77233,
+            "p95_us": 77233,
+            "p99_us": 77233,
+            "max_us": 77233
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 59680,
+            "p95_us": 59680,
+            "p99_us": 59680,
+            "max_us": 59680
+          },
+          "vsync_frame_n": 2,
+          "builds": 557,
+          "initial_builds": 557,
+          "paint_dispatches": 700,
+          "builds_per_unaligned_frame": 278.5,
+          "paint_dispatches_per_unaligned_frame": 350.0,
+          "by_owner_activity": {
+            "build/tab-2/not-selected": 18,
+            "build/tab-3/selected": 6,
+            "paint-dispatch/tab-3/selected": 107,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/selected": 382,
+            "build/tab-3/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-3/non-boundary": 101,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "tab-3/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "new-2": {
+          "kind": "retained-visit",
+          "owner_before": 3,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 100364,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 138995,
+          "lookup_us": 3306,
+          "extra_hit_check_us": 2383,
+          "up_dispatch_sync_us": 5195,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 74643,
+            "p95_us": 74643,
+            "p99_us": 74643,
+            "max_us": 74643
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 55418,
+            "p95_us": 55418,
+            "p99_us": 55418,
+            "max_us": 55418
+          },
+          "vsync_frame_n": 2,
+          "builds": 557,
+          "initial_builds": 557,
+          "paint_dispatches": 700,
+          "builds_per_unaligned_frame": 278.5,
+          "paint_dispatches_per_unaligned_frame": 350.0,
+          "by_owner_activity": {
+            "build/tab-2/not-selected": 18,
+            "build/tab-3/selected": 6,
+            "paint-dispatch/tab-3/selected": 107,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/selected": 382,
+            "build/tab-3/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-3/non-boundary": 101,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "tab-3/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "old-2": {
+          "kind": "retained-visit",
+          "owner_before": 3,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 126247,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 162977,
+          "lookup_us": 3501,
+          "extra_hit_check_us": 4435,
+          "up_dispatch_sync_us": 2209,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 96927,
+            "p95_us": 96927,
+            "p99_us": 96927,
+            "max_us": 96927
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 60741,
+            "p95_us": 60741,
+            "p99_us": 60741,
+            "max_us": 60741
+          },
+          "vsync_frame_n": 3,
+          "builds": 556,
+          "initial_builds": 556,
+          "paint_dispatches": 697,
+          "builds_per_unaligned_frame": 278.0,
+          "paint_dispatches_per_unaligned_frame": 348.5,
+          "by_owner_activity": {
+            "build/tab-2/not-selected": 18,
+            "build/tab-3/selected": 6,
+            "paint-dispatch/tab-3/selected": 106,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/selected": 383,
+            "build/tab-3/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-3/non-boundary": 100,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-3/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 2
+          },
+          {
+            "type": "tab-3/RenderPadding",
+            "old": [
+              4,
+              4
+            ],
+            "new": [
+              5,
+              5
+            ],
+            "increase_gap": 1
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "label": "搜索",
+      "runs": {
+        "old-1": {
+          "kind": "retained-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 179496,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 267263,
+          "lookup_us": 5420,
+          "extra_hit_check_us": 2190,
+          "up_dispatch_sync_us": 7642,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 100399,
+            "p95_us": 100399,
+            "p99_us": 100399,
+            "max_us": 100399
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 64233,
+            "p95_us": 64233,
+            "p99_us": 64233,
+            "max_us": 64233
+          },
+          "vsync_frame_n": 2,
+          "builds": 567,
+          "initial_builds": 567,
+          "paint_dispatches": 759,
+          "builds_per_unaligned_frame": 283.5,
+          "paint_dispatches_per_unaligned_frame": 379.5,
+          "by_owner_activity": {
+            "build/tab-0/selected": 17,
+            "build/tab-3/not-selected": 18,
+            "paint-dispatch/tab-0/selected": 114,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/not-selected": 391,
+            "build/tab-1/selected": 101,
+            "paint-dispatch/tab-0/not-selected": 471,
+            "paint-dispatch/tab-1/selected": 102
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 567,
+            "tab-0/cached-or-layer-update-boundary": 14,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/dirty-boundary": 4,
+            "tab-1/non-boundary": 96,
+            "tab-1/cached-or-layer-update-boundary": 1,
+            "tab-1/dirty-boundary": 5
+          }
+        },
+        "new-1": {
+          "kind": "retained-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 154255,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 243215,
+          "lookup_us": 8304,
+          "extra_hit_check_us": 6168,
+          "up_dispatch_sync_us": 4903,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 84364,
+            "p95_us": 84364,
+            "p99_us": 84364,
+            "max_us": 84364
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 58557,
+            "p95_us": 58557,
+            "p99_us": 58557,
+            "max_us": 58557
+          },
+          "vsync_frame_n": 2,
+          "builds": 568,
+          "initial_builds": 568,
+          "paint_dispatches": 761,
+          "builds_per_unaligned_frame": 284.0,
+          "paint_dispatches_per_unaligned_frame": 380.5,
+          "by_owner_activity": {
+            "build/tab-0/selected": 17,
+            "build/tab-3/not-selected": 18,
+            "paint-dispatch/tab-0/selected": 114,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/not-selected": 390,
+            "build/tab-1/selected": 101,
+            "paint-dispatch/tab-0/not-selected": 471,
+            "paint-dispatch/tab-1/selected": 102
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 567,
+            "tab-0/cached-or-layer-update-boundary": 14,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/dirty-boundary": 4,
+            "tab-1/non-boundary": 96,
+            "tab-1/cached-or-layer-update-boundary": 1,
+            "tab-1/dirty-boundary": 5
+          }
+        },
+        "new-2": {
+          "kind": "retained-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 133569,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 225685,
+          "lookup_us": 983,
+          "extra_hit_check_us": 14138,
+          "up_dispatch_sync_us": 6143,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 72809,
+            "p95_us": 72809,
+            "p99_us": 72809,
+            "max_us": 72809
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 49140,
+            "p95_us": 49140,
+            "p99_us": 49140,
+            "max_us": 49140
+          },
+          "vsync_frame_n": 2,
+          "builds": 568,
+          "initial_builds": 568,
+          "paint_dispatches": 887,
+          "builds_per_unaligned_frame": 284.0,
+          "paint_dispatches_per_unaligned_frame": 443.5,
+          "by_owner_activity": {
+            "build/tab-0/selected": 17,
+            "build/tab-3/not-selected": 18,
+            "paint-dispatch/tab-0/selected": 240,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/not-selected": 390,
+            "build/tab-1/selected": 101,
+            "paint-dispatch/tab-0/not-selected": 471,
+            "paint-dispatch/tab-1/selected": 102
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 691,
+            "tab-0/cached-or-layer-update-boundary": 16,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/dirty-boundary": 4,
+            "tab-1/non-boundary": 96,
+            "tab-1/cached-or-layer-update-boundary": 1,
+            "tab-1/dirty-boundary": 5
+          }
+        },
+        "old-2": {
+          "kind": "retained-visit",
+          "owner_before": 0,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 166699,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 250494,
+          "lookup_us": 2283,
+          "extra_hit_check_us": 2912,
+          "up_dispatch_sync_us": 2924,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 86850,
+            "p95_us": 86850,
+            "p99_us": 86850,
+            "max_us": 86850
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 56824,
+            "p95_us": 56824,
+            "p99_us": 56824,
+            "max_us": 56824
+          },
+          "vsync_frame_n": 1,
+          "builds": 567,
+          "initial_builds": 567,
+          "paint_dispatches": 885,
+          "builds_per_unaligned_frame": 283.5,
+          "paint_dispatches_per_unaligned_frame": 442.5,
+          "by_owner_activity": {
+            "build/tab-0/selected": 17,
+            "build/tab-3/not-selected": 18,
+            "paint-dispatch/tab-0/selected": 240,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/not-selected": 391,
+            "build/tab-1/selected": 101,
+            "paint-dispatch/tab-0/not-selected": 471,
+            "paint-dispatch/tab-1/selected": 102
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 691,
+            "tab-0/cached-or-layer-update-boundary": 16,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/dirty-boundary": 4,
+            "tab-1/non-boundary": 96,
+            "tab-1/cached-or-layer-update-boundary": 1,
+            "tab-1/dirty-boundary": 5
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 2
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 5,
+      "label": "首页",
+      "runs": {
+        "old-1": {
+          "kind": "retained-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 143961,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 210309,
+          "lookup_us": 11276,
+          "extra_hit_check_us": 4606,
+          "up_dispatch_sync_us": 3460,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 113030,
+            "p95_us": 113030,
+            "p99_us": 113030,
+            "max_us": 113030
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 80567,
+            "p95_us": 80567,
+            "p99_us": 80567,
+            "max_us": 80567
+          },
+          "vsync_frame_n": 2,
+          "builds": 593,
+          "initial_builds": 593,
+          "paint_dispatches": 693,
+          "builds_per_unaligned_frame": 296.5,
+          "paint_dispatches_per_unaligned_frame": 346.5,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 45,
+            "paint-dispatch/tab-1/selected": 102,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/selected": 383,
+            "build/tab-1/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 96,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-1/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "new-1": {
+          "kind": "retained-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 118117,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 157069,
+          "lookup_us": 913,
+          "extra_hit_check_us": 3092,
+          "up_dispatch_sync_us": 3612,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 91142,
+            "p95_us": 91142,
+            "p99_us": 91142,
+            "max_us": 91142
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 64532,
+            "p95_us": 64532,
+            "p99_us": 64532,
+            "max_us": 64532
+          },
+          "vsync_frame_n": 2,
+          "builds": 594,
+          "initial_builds": 594,
+          "paint_dispatches": 695,
+          "builds_per_unaligned_frame": 297.0,
+          "paint_dispatches_per_unaligned_frame": 347.5,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 45,
+            "paint-dispatch/tab-1/selected": 102,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/selected": 382,
+            "build/tab-1/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 96,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "tab-1/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "new-2": {
+          "kind": "retained-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 120091,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 151944,
+          "lookup_us": 886,
+          "extra_hit_check_us": 1405,
+          "up_dispatch_sync_us": 5541,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 86350,
+            "p95_us": 86350,
+            "p99_us": 86350,
+            "max_us": 86350
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 54300,
+            "p95_us": 54300,
+            "p99_us": 54300,
+            "max_us": 54300
+          },
+          "vsync_frame_n": 2,
+          "builds": 594,
+          "initial_builds": 594,
+          "paint_dispatches": 695,
+          "builds_per_unaligned_frame": 297.0,
+          "paint_dispatches_per_unaligned_frame": 347.5,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 45,
+            "paint-dispatch/tab-1/selected": 102,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 20,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 41,
+            "build/tab-0/selected": 382,
+            "build/tab-1/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 96,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 20,
+            "tab-1/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        },
+        "old-2": {
+          "kind": "retained-visit",
+          "owner_before": 1,
+          "legacy_dock": 0,
+          "actual_hit": true,
+          "accepted": true,
+          "first_owner_us": 116668,
+          "first_owner_end_reason": null,
+          "body_center_hit": true,
+          "elapsed_us": 153517,
+          "lookup_us": 2151,
+          "extra_hit_check_us": 4332,
+          "up_dispatch_sync_us": 5619,
+          "frame_n": 2,
+          "ui_us_descriptive": {
+            "n": 2,
+            "p50_us": 73692,
+            "p95_us": 73692,
+            "p99_us": 73692,
+            "max_us": 73692
+          },
+          "raster_us_descriptive": {
+            "n": 2,
+            "p50_us": 61252,
+            "p95_us": 61252,
+            "p99_us": 61252,
+            "max_us": 61252
+          },
+          "vsync_frame_n": 2,
+          "builds": 593,
+          "initial_builds": 593,
+          "paint_dispatches": 693,
+          "builds_per_unaligned_frame": 296.5,
+          "paint_dispatches_per_unaligned_frame": 346.5,
+          "by_owner_activity": {
+            "build/tab-0/not-selected": 16,
+            "build/tab-1/selected": 45,
+            "paint-dispatch/tab-1/selected": 102,
+            "paint-dispatch/outside-shell/not-selected": 54,
+            "paint-dispatch/root-shell/not-selected": 18,
+            "build/outside-shell/not-selected": 1,
+            "build/root-shell/not-selected": 39,
+            "build/tab-0/selected": 383,
+            "build/tab-1/not-selected": 109,
+            "paint-dispatch/tab-0/selected": 519
+          },
+          "boundary_kinds": {
+            "tab-1/non-boundary": 96,
+            "outside-shell/non-boundary": 52,
+            "root-shell/non-boundary": 18,
+            "tab-1/cached-or-layer-update-boundary": 6,
+            "outside-shell/cached-or-layer-update-boundary": 2,
+            "tab-0/non-boundary": 500,
+            "tab-0/dirty-boundary": 14,
+            "tab-0/cached-or-layer-update-boundary": 5
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "initial_by_owner_type": [
+          {
+            "type": "tab-0/StableChannelPager",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/SafeArea",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              1,
+              1
+            ],
+            "increase_gap": 1
+          },
+          {
+            "type": "root-shell/MediaQuery",
+            "old": [
+              3,
+              3
+            ],
+            "new": [
+              4,
+              4
+            ],
+            "increase_gap": 1
+          }
+        ],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              2,
+              2
+            ],
+            "increase_gap": 2
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 6,
+      "label": "native settle",
+      "runs": {
+        "old-1": {
+          "kind": "final-existing-tail",
+          "owner_before": null,
+          "legacy_dock": null,
+          "actual_hit": null,
+          "accepted": null,
+          "first_owner_us": null,
+          "first_owner_end_reason": null,
+          "body_center_hit": null,
+          "elapsed_us": 550719,
+          "lookup_us": null,
+          "extra_hit_check_us": null,
+          "up_dispatch_sync_us": null,
+          "frame_n": 4,
+          "ui_us_descriptive": {
+            "n": 4,
+            "p50_us": 7234,
+            "p95_us": 9660,
+            "p99_us": 9660,
+            "max_us": 9660
+          },
+          "raster_us_descriptive": {
+            "n": 4,
+            "p50_us": 54535,
+            "p95_us": 55984,
+            "p99_us": 55984,
+            "max_us": 55984
+          },
+          "vsync_frame_n": 4,
+          "builds": 63,
+          "initial_builds": 63,
+          "paint_dispatches": 197,
+          "builds_per_unaligned_frame": 15.75,
+          "paint_dispatches_per_unaligned_frame": 49.25,
+          "by_owner_activity": {
+            "build/tab-0/selected": 19,
+            "build/tab-1/not-selected": 44,
+            "paint-dispatch/tab-0/selected": 89,
+            "paint-dispatch/outside-shell/not-selected": 81,
+            "paint-dispatch/root-shell/not-selected": 27
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 80,
+            "outside-shell/non-boundary": 78,
+            "root-shell/non-boundary": 27,
+            "tab-0/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 3
+          }
+        },
+        "new-1": {
+          "kind": "final-existing-tail",
+          "owner_before": null,
+          "legacy_dock": null,
+          "actual_hit": null,
+          "accepted": null,
+          "first_owner_us": null,
+          "first_owner_end_reason": null,
+          "body_center_hit": null,
+          "elapsed_us": 551278,
+          "lookup_us": null,
+          "extra_hit_check_us": null,
+          "up_dispatch_sync_us": null,
+          "frame_n": 3,
+          "ui_us_descriptive": {
+            "n": 3,
+            "p50_us": 7811,
+            "p95_us": 31939,
+            "p99_us": 31939,
+            "max_us": 31939
+          },
+          "raster_us_descriptive": {
+            "n": 3,
+            "p50_us": 67826,
+            "p95_us": 103351,
+            "p99_us": 103351,
+            "max_us": 103351
+          },
+          "vsync_frame_n": 3,
+          "builds": 63,
+          "initial_builds": 63,
+          "paint_dispatches": 195,
+          "builds_per_unaligned_frame": 21.0,
+          "paint_dispatches_per_unaligned_frame": 65.0,
+          "by_owner_activity": {
+            "build/tab-0/selected": 19,
+            "build/tab-1/not-selected": 44,
+            "paint-dispatch/tab-0/selected": 84,
+            "paint-dispatch/outside-shell/not-selected": 81,
+            "paint-dispatch/root-shell/not-selected": 30
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 75,
+            "outside-shell/non-boundary": 78,
+            "root-shell/non-boundary": 30,
+            "tab-0/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 3
+          }
+        },
+        "new-2": {
+          "kind": "final-existing-tail",
+          "owner_before": null,
+          "legacy_dock": null,
+          "actual_hit": null,
+          "accepted": null,
+          "first_owner_us": null,
+          "first_owner_end_reason": null,
+          "body_center_hit": null,
+          "elapsed_us": 551008,
+          "lookup_us": null,
+          "extra_hit_check_us": null,
+          "up_dispatch_sync_us": null,
+          "frame_n": 5,
+          "ui_us_descriptive": {
+            "n": 5,
+            "p50_us": 3710,
+            "p95_us": 14442,
+            "p99_us": 14442,
+            "max_us": 14442
+          },
+          "raster_us_descriptive": {
+            "n": 5,
+            "p50_us": 50406,
+            "p95_us": 52567,
+            "p99_us": 52567,
+            "max_us": 52567
+          },
+          "vsync_frame_n": 5,
+          "builds": 64,
+          "initial_builds": 64,
+          "paint_dispatches": 265,
+          "builds_per_unaligned_frame": 12.8,
+          "paint_dispatches_per_unaligned_frame": 53.0,
+          "by_owner_activity": {
+            "build/tab-0/selected": 20,
+            "build/tab-1/not-selected": 44,
+            "paint-dispatch/tab-0/selected": 117,
+            "paint-dispatch/outside-shell/not-selected": 108,
+            "paint-dispatch/root-shell/not-selected": 40
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 105,
+            "outside-shell/non-boundary": 104,
+            "root-shell/non-boundary": 40,
+            "tab-0/cached-or-layer-update-boundary": 12,
+            "outside-shell/cached-or-layer-update-boundary": 4
+          }
+        },
+        "old-2": {
+          "kind": "final-existing-tail",
+          "owner_before": null,
+          "legacy_dock": null,
+          "actual_hit": null,
+          "accepted": null,
+          "first_owner_us": null,
+          "first_owner_end_reason": null,
+          "body_center_hit": null,
+          "elapsed_us": 551073,
+          "lookup_us": null,
+          "extra_hit_check_us": null,
+          "up_dispatch_sync_us": null,
+          "frame_n": 4,
+          "ui_us_descriptive": {
+            "n": 4,
+            "p50_us": 4544,
+            "p95_us": 11853,
+            "p99_us": 11853,
+            "max_us": 11853
+          },
+          "raster_us_descriptive": {
+            "n": 4,
+            "p50_us": 62287,
+            "p95_us": 63588,
+            "p99_us": 63588,
+            "max_us": 63588
+          },
+          "vsync_frame_n": 4,
+          "builds": 63,
+          "initial_builds": 63,
+          "paint_dispatches": 197,
+          "builds_per_unaligned_frame": 15.75,
+          "paint_dispatches_per_unaligned_frame": 49.25,
+          "by_owner_activity": {
+            "build/tab-0/selected": 19,
+            "build/tab-1/not-selected": 44,
+            "paint-dispatch/tab-0/selected": 89,
+            "paint-dispatch/outside-shell/not-selected": 81,
+            "paint-dispatch/root-shell/not-selected": 27
+          },
+          "boundary_kinds": {
+            "tab-0/non-boundary": 80,
+            "outside-shell/non-boundary": 78,
+            "root-shell/non-boundary": 27,
+            "tab-0/cached-or-layer-update-boundary": 9,
+            "outside-shell/cached-or-layer-update-boundary": 3
+          }
+        }
+      },
+      "consistent_raw_count_increases_not_attribution": {
+        "builds_by_owner_type": [],
+        "initial_by_owner_type": [],
+        "paint_dispatch_by_owner_render_type": [
+          {
+            "type": "root-shell/RenderPadding",
+            "old": [
+              0,
+              0
+            ],
+            "new": [
+              3,
+              4
+            ],
+            "increase_gap": 3
+          }
+        ]
+      }
+    }
+  ]
+}

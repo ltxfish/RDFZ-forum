@@ -1,0 +1,1831 @@
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -35,9 +35,9 @@
+           "$bt/apksigner" verify "$file"
+           "$bt/aapt" dump permissions "$file" > permissions.txt
+           if grep -q 'android.permission.INTERNET' permissions.txt; then exit 1; fi
+-          cp "$file" RDFZ-Forum-Plus26-arm64.apk
++          cp "$file" RDFZ-Forum-Plus27-arm64.apk
+       - uses: actions/upload-artifact@v4
+         with:
+-          name: RDFZ-Forum-Plus26-arm64
+-          path: v0.3.12/RDFZ-Forum-Plus26-arm64.apk
++          name: RDFZ-Forum-Plus27-arm64
++          path: v0.3.12/RDFZ-Forum-Plus27-arm64.apk
+           if-no-files-found: error
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,8 @@
+-# 附中论坛 · 0.3.12+26 动效测试版
++# 附中论坛 · 0.3.12+27 离线测试源码
+ 
+-[本版动效与性能对照](MOTION-PLUS26.md) · [原始统计](MOTION-PLUS26.json) · [补丁说明](GIT-HANDOFF.md)
++[当前改动、待办与性能记录](MOTION-PLUS27.md) · [增量补丁](GIT-HANDOFF.md)
+ 
+-从解压后的源码根目录运行 bash build_experience_apk.sh 可构建供 Android arm64 使用的独立离线测试包。下方历史记录中的早期包名、版本与测试数据仅供查阅。
++从源码根目录运行 bash build_experience_apk.sh 构建独立 arm64 测试包。以下旧版记录仅供参考。
+ 
+ ---
+ 
+diff --git a/build_experience_apk.sh b/build_experience_apk.sh
+--- a/build_experience_apk.sh
++++ b/build_experience_apk.sh
+@@ -11,7 +11,7 @@
+ tools="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/build-tools/35.0.0"
+ if [[ -x "$tools/apksigner" && -x "$tools/aapt" ]]; then
+   "$tools/apksigner" verify "$apk"
+-  "$tools/aapt" dump badging "$apk" | grep -F "package: name='campus.rdfz.forum.offline.preview.ux26' versionCode='26'" >/dev/null
++  "$tools/aapt" dump badging "$apk" | grep -F "package: name='campus.rdfz.forum.offline.preview.ux27' versionCode='27'" >/dev/null
+   permissions="$("$tools/aapt" dump permissions "$apk")"
+   if grep -Fq android.permission.INTERNET <<< "$permissions"; then
+     printf '%s\n' "Unexpected network permission in offline release." >&2; exit 1
+diff --git a/v0.3.12/README.md b/v0.3.12/README.md
+--- a/v0.3.12/README.md
++++ b/v0.3.12/README.md
+@@ -1,8 +1,8 @@
+-# 附中论坛 · 0.3.12+26 动效测试版
++# 附中论坛 · 0.3.12+27 离线测试源码
+ 
+-[本版动效与性能对照](../MOTION-PLUS26.md) · [原始统计](../MOTION-PLUS26.json) · [补丁说明](../GIT-HANDOFF.md)
++[当前改动、待办与性能记录](../MOTION-PLUS27.md) · [增量补丁](../GIT-HANDOFF.md)
+ 
+-从解压后的源码根目录运行 bash build_experience_apk.sh 可构建供 Android arm64 使用的独立离线测试包。下方历史记录中的早期包名、版本与测试数据仅供查阅。
++从源码根目录运行 bash build_experience_apk.sh 构建独立 arm64 测试包。以下旧版记录仅供参考。
+ 
+ ---
+ 
+diff --git a/v0.3.12/android/app/build.gradle.kts b/v0.3.12/android/app/build.gradle.kts
+--- a/v0.3.12/android/app/build.gradle.kts
++++ b/v0.3.12/android/app/build.gradle.kts
+@@ -24,10 +24,10 @@
+         // Optional, separate UX-review sandbox. Existing release/preview IDs remain unchanged.
+         val experiencePreview = providers.gradleProperty("experiencePreview").orNull == "true"
+         require(!(parallelInstall && experiencePreview)) { "Choose only one preview package." }
+-        if (experiencePreview) applicationIdSuffix = ".preview.ux26"
++        if (experiencePreview) applicationIdSuffix = ".preview.ux27"
+         else if (parallelInstall) applicationIdSuffix = ".preview.menu"
+         manifestPlaceholders["rdfzAppLabel"] = when {
+-            experiencePreview -> "附中论坛·动效26"
++            experiencePreview -> "附中论坛·动效27"
+             parallelInstall -> "附中论坛 0.3.12"
+             else -> "人大附中论坛（离线）"
+         }
+diff --git a/v0.3.12/lib/app/routes.dart b/v0.3.12/lib/app/routes.dart
+--- a/v0.3.12/lib/app/routes.dart
++++ b/v0.3.12/lib/app/routes.dart
+@@ -31,7 +31,11 @@
+               Slots.composePage(c, a is ComposeArgs ? a : const ComposeArgs()),
+         );
+       case post:
+-        return _page(s, (c) => Slots.postDetailPage(c, a as PostArgs));
++        return ForumMaterialPageRoute<void>(
++          settings: s,
++          threadEntrance: true,
++          builder: (c) => Slots.postDetailPage(c, a as PostArgs),
++        );
+       case profile:
+         return _page(
+           s,
+diff --git a/v0.3.12/lib/app/slots.dart b/v0.3.12/lib/app/slots.dart
+--- a/v0.3.12/lib/app/slots.dart
++++ b/v0.3.12/lib/app/slots.dart
+@@ -1608,7 +1608,12 @@
+       avatarGlyph: glyphIcon(u.glyph),
+       avatarFile: u.avatarPath,
+       bannerFile: u.bannerPath,
+-      posts: ProfileRows<Post>(() => posts, (p) => p.id, (p) => toSp(s, p)),
++      posts: ProfileRows<Post>(
++        () => posts,
++        (p) => p.id,
++        (p) => toSp(s, p),
++        hasMedia: (p) => p.hasMedia,
++      ),
+       replies: ProfileRows<Reply>(
+         loadReplies,
+         (r) => r.id,
+diff --git a/v0.3.12/lib/compose_detail/post_detail_screen.dart b/v0.3.12/lib/compose_detail/post_detail_screen.dart
+--- a/v0.3.12/lib/compose_detail/post_detail_screen.dart
++++ b/v0.3.12/lib/compose_detail/post_detail_screen.dart
+@@ -79,6 +79,7 @@
+     if (seed != null) mediaHeroTag!.detailGif = seed;
+     try {
+       final route = ForumMaterialPageRoute<void>(
++        threadEntrance: true,
+         allowSnapshotting: transfer == null && mediaHeroTag == null,
+         retainMediaRouteTiming: transfer != null,
+         allowIncomingTakeOver: transfer == null && mediaHeroTag == null,
+diff --git a/v0.3.12/lib/search_profile/profile_page.dart b/v0.3.12/lib/search_profile/profile_page.dart
+--- a/v0.3.12/lib/search_profile/profile_page.dart
++++ b/v0.3.12/lib/search_profile/profile_page.dart
+@@ -15,8 +15,7 @@
+ //    until they leave the actual available header space.
+ //  * after the name scrolls under the toolbar the banner blurs + darkens and
+ //    the toolbar title (name + 'N 帖子') slides up into view.
+-//  * tabs 帖子 / 回复 / 媒体 / 喜欢 pin under the toolbar; blue 4dp indicator
+-//    as wide as the label.
++//  * pinned tabs and their content share one interruptible timeline.
+ // Scroll notifications bubble up untouched so the shell can hide the bottom
+ // bar / move the FAB exactly like on the home feed.
+ import 'package:tweaxy/widgets/visual/campus_identity_badge.dart';
+@@ -24,6 +23,7 @@
+ 
+ import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+ import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
+ import 'package:tweaxy/widgets/motion/shell_motion.dart';
+ import 'package:tweaxy/widgets/motion/scene_motion.dart';
+ import 'dart:math' as math;
+@@ -121,17 +121,13 @@
+       ? 0
+       : (widget.initialTab > 3 ? 3 : widget.initialTab);
+ 
+-  late final AnimationController _tabMotion;
+-  final _tabInkRange = Tween<double>(
+-    begin: .48,
+-    end: 1,
+-  ).chain(CurveTween(curve: Curves.easeOutQuad));
+-  late final _tabContent = AnimationController(
+-    vsync: this,
+-    value: 1,
+-    duration: const Duration(milliseconds: 160),
+-  );
+-  late final _tabInk = _tabContent.drive(_tabInkRange);
++  // Only the pinned strip and the selected sliver subscribe to tab changes.
++  // The header, avatar, toolbar and profile details remain mounted untouched.
++  late final _selection = ValueNotifier<int>(_tab);
++  late final _clock = AnimationController(vsync: this, value: 1);
++  late _ProfileTurn _turn = _ProfileTurn(_clock, _tab.toDouble(), _tab, 0);
++  int? _emptyTab;
++  bool _quick = false;
+   final GlobalKey _infoKey = GlobalKey();
+   final Map<int, double> _tabOffsets = {};
+   double _bannerRange = 0;
+@@ -143,24 +139,18 @@
+     super.initState();
+     if (widget.onBack != null) MotionFrameAudit.mark(NavigationFrame.profile);
+     widget.reselect?.addListener(_backToTop);
+-    _tabMotion = AnimationController(
+-      vsync: this,
+-      lowerBound: 0,
+-      upperBound: 3,
+-      value: _tab.toDouble(),
+-      duration: SceneMotion.tab,
+-    );
+   }
+ 
+   @override
+   void didChangeDependencies() {
+     super.didChangeDependencies();
+-    _reduce = MediaQuery.disableAnimationsOf(context);
++    final style = AppearanceScope.maybeOf(context)?.motion;
++    _quick = style == MotionStyle.quick;
++    _reduce =
++        MediaQuery.disableAnimationsOf(context) || style == MotionStyle.off;
+     if (_reduce) {
+       _arrival.value = 1;
+-      _tabContent.value = 1;
+-      _tabMotion.stop();
+-      _tabMotion.value = _tab.toDouble();
++      _clock.value = 1;
+     }
+   }
+ 
+@@ -175,15 +165,15 @@
+   void dispose() {
+     widget.reselect?.removeListener(_backToTop);
+     _arrival.dispose();
+-    _tabContent.dispose();
+-    _tabMotion.dispose();
++    _selection.dispose();
++    _clock.dispose();
+     _scroll.dispose();
+     super.dispose();
+   }
+ 
+   void _backToTop() {
+     if (!_scroll.hasClients) return;
+-    if (MediaQuery.disableAnimationsOf(context)) {
++    if (_reduce) {
+       _scroll.jumpTo(0);
+     } else {
+       _scroll.animateTo(
+@@ -323,21 +313,40 @@
+                 child: _info(actions.secondary),
+               ),
+             ),
+-            SliverPersistentHeader(
+-              pinned: true,
+-              delegate: _TabsDelegate(
+-                tabs: _tabs,
+-                index: _tab,
+-                amount: _tabMotion,
+-                onTap: _setTab,
+-                palette: p,
+-                reduced: _reduce,
++            ValueListenableBuilder<int>(
++              valueListenable: _selection,
++              builder: (context, i, _) => SliverPersistentHeader(
++                pinned: true,
++                delegate: _TabsDelegate(
++                  tabs: _tabs,
++                  index: i,
++                  turn: _turn,
++                  onTap: _setTab,
++                  palette: p,
++                ),
+               ),
+             ),
+-            SliverFadeTransition(
++            ValueListenableBuilder<int>(
+               key: const Key('profile-tab-content'),
+-              opacity: _tabInk,
+-              sliver: _contentSliver(context, _tab),
++              valueListenable: _selection,
++              builder: (context, i, _) {
++                final sliver = _contentSliver(context, i);
++                if (sliver == null) {
++                  _emptyTab = i;
++                  return SliverToBoxAdapter(
++                    child: RepaintBoundary(child: _emptyTransition(i)),
++                  );
++                }
++                _emptyTab = null;
++                return _ProfileSlide(
++                  turn: _turn,
++                  rtl: Directionality.of(context) == TextDirection.rtl,
++                  child: SliverFadeTransition(
++                    opacity: _turn.ink,
++                    sliver: sliver,
++                  ),
++                );
++              },
+             ),
+             const SliverToBoxAdapter(child: SizedBox(height: 120)),
+           ],
+@@ -363,23 +372,60 @@
+     _tabOffsets[i] = target;
+     final serial = ++_restoreSerial;
+     _restoring = true;
+-    if (_scroll.hasClients && target <= _scroll.position.maxScrollExtent) {
+-      _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
++    MotionFrameAudit.markNext(NavigationFrame.profileTab);
++    _restoreOffset(target);
++    // Snapshot the painted indicator, including its current stretch, before
++    // resetting the shared clock. No intermediate tab is ever selected.
++    final origin = _turn.position;
++    final extra = _turn.stretch;
++    final old = _tab;
++    int? source = _emptyTab == old ? old : null;
++    var x = _turn.emptyOffset.value.dx;
++    // A second forward tap can arrive before even half the destination
++    // is visible. Anchor to the visible page, avoiding an empty frame.
++    if (source != null &&
++        _turn.outgoingEmpty != null &&
++        x.abs() > .5 &&
++        i != _turn.outgoingEmpty) {
++      source = _turn.outgoingEmpty;
++      x -= _turn.direction;
+     }
+-    setState(() => _tab = i);
++    _turn = _ProfileTurn(
++      _clock,
++      origin,
++      i,
++      extra,
++      previous: source ?? old,
++      outgoingEmpty: source,
++      outgoingPosition: x,
++    );
++    _tab = i;
++    _selection.value = i;
+     if (_reduce) {
+-      _tabMotion.value = i.toDouble();
++      _clock.value = 1;
+     } else {
+-      _tabContent.forward(from: 0);
+-      _tabMotion.animateTo(i.toDouble(), curve: SceneMotion.snap);
++      final distance = (i - origin).abs().clamp(0.0, 3.0);
++      _clock.duration = Duration(
++        milliseconds:
++            (_quick ? 142 : 204) + (distance * (_quick ? 8 : 14)).round(),
++      );
++      _clock.forward(from: 0);
+     }
+     WidgetsBinding.instance.addPostFrameCallback((_) {
+       if (!mounted || serial != _restoreSerial) return;
+       _restoring = false;
+-      if (_scroll.hasClients) {
+-        _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+-      }
++      _restoreOffset(target, clamp: true);
+     });
++  }
++
++  void _restoreOffset(double target, {bool clamp = false}) {
++    if (!_scroll.hasClients) return;
++    final pos = _scroll.position;
++    if (!clamp && target > pos.maxScrollExtent) return;
++    final next = target.clamp(0.0, pos.maxScrollExtent);
++    if ((next - pos.pixels).abs() > .01 || pos.isScrollingNotifier.value) {
++      _scroll.jumpTo(next);
++    }
+   }
+ 
+   // ------------------------------------------------------------ pieces
+@@ -703,20 +749,24 @@
+     ),
+   );
+ 
+-  Widget _contentSliver(BuildContext context, int tab) {
++  Widget? _contentSliver(BuildContext context, int tab) {
+     final custom = widget.tabBuilder?.call(context, tab);
+     if (custom != null) {
+       return custom.isEmpty
+-          ? SliverToBoxAdapter(child: _empty(tab))
++          ? null
+           : SliverList(delegate: SliverChildListDelegate(custom));
+     }
++    final posts = widget.posts;
+     final list = switch (tab) {
+       0 => widget.posts,
+       1 => widget.replies,
+-      2 => widget.posts.where((p) => p.hasMedia).toList(),
++      2 =>
++        posts is ProfileRows
++            ? posts.media
++            : posts.where((p) => p.hasMedia).toList(growable: false),
+       _ => widget.likes,
+     };
+-    if (list.isEmpty) return SliverToBoxAdapter(child: _empty(tab));
++    if (list.isEmpty) return null;
+     if (tab == 2) {
+       // Only visible grid cells are built. Video grid cells open the actual
+       // post/player; they never start many decoders while scrolling.
+@@ -787,6 +837,49 @@
+     );
+   }
+ 
++  // Only inert empty states can be neighbours. Never keep a second list,
++  // a stale post, or an offscreen video alive for a tab transition.
++  Widget _emptyTransition(int tab) {
++    final turn = _turn;
++    final previous = turn.outgoingEmpty;
++    final rtl = Directionality.of(context) == TextDirection.rtl;
++    final incoming = SlideTransition(
++      position: turn.emptyOffset,
++      textDirection: Directionality.of(context),
++      child: SizedBox(width: double.infinity, child: _empty(tab)),
++    );
++    if (previous == null)
++      return FadeTransition(opacity: turn.ink, child: incoming);
++    return Stack(
++      fit: StackFit.passthrough,
++      clipBehavior: Clip.none,
++      children: [
++        Positioned(
++          left: 0,
++          right: 0,
++          top: 0,
++          child: IgnorePointer(
++            child: ExcludeSemantics(
++              child: AnimatedBuilder(
++                animation: _clock,
++                child: _empty(previous),
++                builder: (context, child) {
++                  if (_clock.isCompleted) return const SizedBox.shrink();
++                  final x = turn.emptyOffset.value.dx - turn.direction;
++                  return FractionalTranslation(
++                    translation: Offset(rtl ? -x : x, 0),
++                    child: child,
++                  );
++                },
++              ),
++            ),
++          ),
++        ),
++        incoming,
++      ],
++    );
++  }
++
+   Widget _empty(int tab) {
+     final me = widget.isMe;
+     final (title, sub) = switch (tab) {
+@@ -795,7 +888,7 @@
+       2 => ('还没有媒体', me ? '带图片、视频或文件的帖子会显示在这里。' : ''),
+       _ => ('还没有喜欢的帖子', me ? '轻触帖子下方的爱心，喜欢的帖子会显示在这里。' : ''),
+     };
+-    return ShellContentReveal(
++    return RepaintBoundary(
+       key: ValueKey(tab),
+       child: Padding(
+         padding: const EdgeInsets.fromLTRB(24, 28, 24, 0),
+@@ -1140,26 +1233,67 @@
+ }
+ 
+ // ===================================================================== tabs
++// One monotonically advancing phase for a tap, independent of how many
++// labels we cross. The strip is free to reverse at its exact current pose.
++class _ProfileTurn {
++  _ProfileTurn(
++    this.clock,
++    this.start,
++    this.end,
++    this.initialStretch, {
++    int? previous,
++    this.outgoingEmpty,
++    this.outgoingPosition = 0,
++  }) : direction = (end - (previous ?? end)).sign;
++  final Animation<double> clock;
++  final int end, direction;
++  final int? outgoingEmpty;
++  final double start, initialStretch, outgoingPosition;
++  late final travel = clock.drive(CurveTween(curve: SceneMotion.glide));
++  late final ink = clock.drive(
++    Tween<double>(begin: .16, end: 1).chain(
++      CurveTween(curve: const Interval(0, .76, curve: Curves.easeOutQuad)),
++    ),
++  );
++  late final offset = travel.drive(
++    Tween<Offset>(begin: Offset(.102 * direction, 0), end: Offset.zero),
++  );
++  // Each empty state spans one viewport. During interruption take over the
++  // actual in-flight offset rather than restarting the page at the centre.
++  late final Animation<Offset> emptyOffset = outgoingEmpty == null
++      ? offset
++      : travel.drive(
++          Tween<Offset>(
++            begin: Offset(outgoingPosition + direction, 0),
++            end: Offset.zero,
++          ),
++        );
++  double get position => start + (end - start) * travel.value;
++  double get stretch {
++    final v = travel.value;
++    // A single elongation, including on a jump from the first to last slot.
++    final peak = math.min(19.0, (end - start).abs() * 13);
++    return initialStretch * (1 - v) * (1 - v) + peak * 4 * v * (1 - v);
++  }
++}
++
+ class _TabsDelegate extends SliverPersistentHeaderDelegate {
+   _TabsDelegate({
+     required this.tabs,
+     required this.index,
+-    required this.amount,
++    required this.turn,
+     required this.onTap,
+     required this.palette,
+-    required this.reduced,
+   });
+   final List<String> tabs;
+   final int index;
+-  final Animation<double> amount;
++  final _ProfileTurn turn;
+   final ValueChanged<int> onTap;
+   final CampusPalette palette;
+-  final bool reduced;
+-  static const double _h = 49;
+-  @override
+-  double get maxExtent => _h;
+-  @override
+-  double get minExtent => _h;
++  @override
++  double get maxExtent => 49;
++  @override
++  double get minExtent => maxExtent;
+ 
+   @override
+   Widget build(
+@@ -1168,89 +1302,73 @@
+     bool overlapsContent,
+   ) {
+     final p = palette;
+-    final reduce = reduced;
+-    return Container(
+-      height: _h,
+-      decoration: BoxDecoration(
+-        color: p.background,
+-        border: Border(bottom: BorderSide(color: p.divider, width: .5)),
+-      ),
+-      child: AnimatedBuilder(
+-        animation: amount,
+-        builder: (context, _) => LayoutBuilder(
+-          builder: (context, c) {
+-            final value = amount.value.clamp(0.0, tabs.length - 1.0);
+-            final slot = c.maxWidth / tabs.length;
+-            final width = math.min(
+-              slot - 4,
+-              XSelectionStroke.maxWidth +
+-                  (reduce ? 0 : 8 * math.sin(math.pi * (value % 1))),
+-            );
+-            return Stack(
++    return RepaintBoundary(
++      child: DecoratedBox(
++        decoration: BoxDecoration(
++          color: p.background,
++          border: Border(bottom: BorderSide(color: p.divider, width: .5)),
++        ),
++        child: Stack(
++          fit: StackFit.expand,
++          children: [
++            Row(
+               children: [
+-                Row(
+-                  children: [
+-                    for (var i = 0; i < tabs.length; i++)
+-                      Expanded(
+-                        child: Semantics(
+-                          button: true,
+-                          selected: i == index,
+-                          excludeSemantics: true,
+-                          label: tabs[i],
+-                          onTap: () => onTap(i),
+-                          child: InkWell(
+-                            onTap: () => onTap(i),
+-                            splashColor: Colors.transparent,
+-                            highlightColor: Colors.transparent,
+-                            child: ShellContact(
+-                              radius: 14,
+-                              feedbackInsets: const EdgeInsets.symmetric(
+-                                horizontal: 4,
+-                                vertical: 6,
+-                              ),
+-                              scale: 1,
+-                              child: Center(
+-                                child: Text(
+-                                  tabs[i],
+-                                  maxLines: 1,
+-                                  overflow: TextOverflow.ellipsis,
+-                                  style: TextStyle(
+-                                    fontFamily: kXFont,
+-                                    fontFamilyFallback: kXFontFallback,
+-                                    color: Color.lerp(
+-                                      p.primaryText,
+-                                      p.secondaryText,
+-                                      (value - i).abs().clamp(0.0, 1.0),
+-                                    ),
+-                                    fontSize: 15,
+-                                    fontWeight: FontWeight.w600,
+-                                  ),
+-                                ),
++                for (var i = 0; i < tabs.length; i++)
++                  Expanded(
++                    child: Semantics(
++                      button: true,
++                      selected: i == index,
++                      excludeSemantics: true,
++                      label: tabs[i],
++                      onTap: () => onTap(i),
++                      child: InkWell(
++                        onTap: () => onTap(i),
++                        splashFactory: NoSplash.splashFactory,
++                        highlightColor: Colors.transparent,
++                        child: ShellContact(
++                          tint: Colors.transparent,
++                          scale: .915,
++                          child: Center(
++                            child: Text(
++                              tabs[i],
++                              maxLines: 1,
++                              overflow: TextOverflow.ellipsis,
++                              style: TextStyle(
++                                fontFamily: kXFont,
++                                fontFamilyFallback: kXFontFallback,
++                                color: i == index
++                                    ? p.schoolAccent
++                                    : p.secondaryText,
++                                fontSize: 15,
++                                fontWeight: FontWeight.w600,
+                               ),
+                             ),
+                           ),
+                         ),
+                       ),
+-                  ],
+-                ),
+-                Positioned(
+-                  key: const Key('profile-tab-indicator'),
+-                  left: slot * (value + .5) - width / 2,
+-                  bottom: XSelectionStroke.bottomInset,
+-                  width: width,
+-                  height: XSelectionStroke.height,
+-                  child: IgnorePointer(
+-                    child: DecoratedBox(
+-                      decoration: BoxDecoration(
+-                        color: p.schoolAccent,
+-                        borderRadius: BorderRadius.circular(1),
+-                      ),
+                     ),
+                   ),
++              ],
++            ),
++            IgnorePointer(
++              child: Flow(
++                delegate: _TabStroke(
++                  turn,
++                  tabs.length,
++                  Directionality.of(context),
+                 ),
+-              ],
+-            );
+-          },
++                children: [
++                  DecoratedBox(
++                    key: const Key('profile-tab-indicator'),
++                    decoration: BoxDecoration(
++                      color: p.schoolAccent,
++                      borderRadius: BorderRadius.circular(2),
++                    ),
++                  ),
++                ],
++              ),
++            ),
++          ],
+         ),
+       ),
+     );
+@@ -1258,9 +1376,130 @@
+ 
+   @override
+   bool shouldRebuild(covariant _TabsDelegate old) =>
++      old.turn != turn ||
+       old.index != index ||
+       old.tabs != tabs ||
+-      old.amount != amount ||
+-      old.palette != palette ||
+-      old.reduced != reduced;
++      old.palette != palette;
+ }
++
++// The strip has one composited moving piece. Its ticks never relayout the
++// four labels or rebuild their focus nodes, listeners and semantics.
++class _TabStroke extends FlowDelegate {
++  _TabStroke(this.turn, this.count, this.textDirection)
++    : super(repaint: turn.clock);
++  final _ProfileTurn turn;
++  final int count;
++  final TextDirection textDirection;
++  static const h = 3.0;
++  @override
++  BoxConstraints getConstraintsForChild(int i, BoxConstraints c) =>
++      BoxConstraints.tightFor(width: XSelectionStroke.maxWidth, height: h);
++  @override
++  void paintChildren(FlowPaintingContext context) {
++    final slot = context.size.width / count;
++    final index = textDirection == TextDirection.rtl
++        ? count - 1 - turn.position
++        : turn.position;
++    final width = math.min(
++      math.max(0.0, slot - 4),
++      XSelectionStroke.maxWidth + turn.stretch,
++    );
++    final x = slot * (index + .5);
++    context.paintChild(
++      0,
++      transform: Matrix4.identity()
++        ..translate(
++          x - width / 2,
++          context.size.height - XSelectionStroke.bottomInset - h,
++        )
++        ..scale(width / XSelectionStroke.maxWidth, 1.0, 1.0),
++    );
++  }
++
++  @override
++  bool shouldRepaint(covariant _TabStroke old) =>
++      old.turn != turn ||
++      old.count != count ||
++      old.textDirection != textDirection;
++}
++
++// Translate one lazy sliver during entry. Keep the real child geometry,
++// hit testing and accessibility position in the same coordinate system.
++class _ProfileSlide extends SingleChildRenderObjectWidget {
++  const _ProfileSlide({
++    required this.turn,
++    required this.rtl,
++    required super.child,
++  });
++  final _ProfileTurn turn;
++  final bool rtl;
++  @override
++  _RenderProfileSlide createRenderObject(BuildContext context) =>
++      _RenderProfileSlide(turn, rtl);
++  @override
++  void updateRenderObject(BuildContext context, _RenderProfileSlide render) =>
++      render.update(turn, rtl);
++}
++
++class _RenderProfileSlide extends RenderProxySliver {
++  _RenderProfileSlide(this._turn, this._rtl);
++  _ProfileTurn _turn;
++  bool _rtl;
++  void update(_ProfileTurn turn, bool rtl) {
++    if (turn == _turn && rtl == _rtl) return;
++    if (attached) _turn.clock.removeListener(_tick);
++    _turn = turn;
++    _rtl = rtl;
++    if (attached) _turn.clock.addListener(_tick);
++    _tick();
++  }
++
++  @override
++  void attach(PipelineOwner owner) {
++    super.attach(owner);
++    _turn.clock.addListener(_tick);
++  }
++
++  @override
++  void detach() {
++    _turn.clock.removeListener(_tick);
++    super.detach();
++  }
++
++  void _tick() {
++    markNeedsPaint();
++    if (_turn.clock.isCompleted) markNeedsSemanticsUpdate();
++  }
++
++  double get dx =>
++      (_rtl ? -1 : 1) *
++      _turn.offset.value.dx *
++      math.min(440.0, constraints.crossAxisExtent);
++  @override
++  void paint(PaintingContext context, Offset offset) {
++    super.paint(context, offset + Offset(dx, 0));
++  }
++
++  @override
++  void applyPaintTransform(RenderObject child, Matrix4 transform) {
++    transform.translate(dx, 0.0);
++    super.applyPaintTransform(child, transform);
++  }
++
++  @override
++  bool hitTestChildren(
++    SliverHitTestResult result, {
++    required double mainAxisPosition,
++    required double crossAxisPosition,
++  }) {
++    final x = dx;
++    return result.addWithAxisOffset(
++      paintOffset: Offset(x, 0),
++      mainAxisOffset: 0,
++      crossAxisOffset: x,
++      mainAxisPosition: mainAxisPosition,
++      crossAxisPosition: crossAxisPosition,
++      hitTest: super.hitTestChildren,
++    );
++  }
++}
+diff --git a/v0.3.12/lib/search_profile/sp_common.dart b/v0.3.12/lib/search_profile/sp_common.dart
+--- a/v0.3.12/lib/search_profile/sp_common.dart
++++ b/v0.3.12/lib/search_profile/sp_common.dart
+@@ -85,7 +85,24 @@
+ /// the sliver requests. In particular, indexing item keys needs no authors,
+ /// dates, engagement counts or media models. Never share across store updates.
+ class ProfileRows<T> extends ListBase<SpPost> {
+-  ProfileRows(this._load, this._id, this._project);
++  ProfileRows(this._load, this._id, this._project, {bool Function(T)? hasMedia})
++    : _hasMedia = hasMedia;
++  final bool Function(T)? _hasMedia;
++
++  // Filter already authorized source records. Materialize SpPost only for
++  // the visible media cells and reuse them on revisits to the same snapshot.
++  late final List<SpPost> media = _selectMedia();
++  List<SpPost> _selectMedia() {
++    final predicate = _hasMedia;
++    if (predicate == null)
++      return where((p) => p.hasMedia).toList(growable: false);
++    final indices = <int>[
++      for (var i = 0; i < _source.length; i++)
++        if (predicate(_source[i])) i,
++    ];
++    return ProfileRows<int>(() => indices, idAt, (i) => this[i]);
++  }
++
+   final List<T> Function() _load;
+   final String Function(T) _id;
+   final SpPost Function(T) _project;
+diff --git a/v0.3.12/lib/settings/settings_privacy.dart b/v0.3.12/lib/settings/settings_privacy.dart
+--- a/v0.3.12/lib/settings/settings_privacy.dart
++++ b/v0.3.12/lib/settings/settings_privacy.dart
+@@ -22,7 +22,7 @@
+   'APP_VERSION',
+   defaultValue: '0.3.12',
+ );
+-const int kAppBuild = int.fromEnvironment('APP_BUILD', defaultValue: 26);
++const int kAppBuild = int.fromEnvironment('APP_BUILD', defaultValue: 27);
+ 
+ /// 原版字符串（ui_strings_cn.txt 00026a31），原样保留换行。
+ const String kAboutBlurb = '非官方校园社区 · 本机体验版\n内含示例动态，内容仅存于此设备。';
+diff --git a/v0.3.12/lib/widgets/motion/motion_frame_audit.dart b/v0.3.12/lib/widgets/motion/motion_frame_audit.dart
+--- a/v0.3.12/lib/widgets/motion/motion_frame_audit.dart
++++ b/v0.3.12/lib/widgets/motion/motion_frame_audit.dart
+@@ -8,6 +8,7 @@
+   tab('底栏'),
+   thread('帖子'),
+   profile('个人页'),
++  profileTab('个人页切栏'),
+   back('侧滑起手'),
+   release('侧滑松手'),
+   results('分区和搜索结果');
+diff --git a/v0.3.12/lib/widgets/motion/page_return.dart b/v0.3.12/lib/widgets/motion/page_return.dart
+--- a/v0.3.12/lib/widgets/motion/page_return.dart
++++ b/v0.3.12/lib/widgets/motion/page_return.dart
+@@ -161,6 +161,7 @@
+     this.sampleReturnPhase = true,
+     this.nativeCard,
+     this.reading = false,
++    this.threadEntrance = false,
+     required super.child,
+   });
+ 
+@@ -178,7 +179,7 @@
+   final ForumNativeCardPose? nativeCard;
+   // Real forum pages move together from the first nonzero tick. Search
+   // and non-forum surfaces keep their independent local transitions.
+-  final bool reading;
++  final bool reading, threadEntrance;
+ 
+   /// The resolved strength of the actual paint owner, including its
+   /// direction latch (useful for deterministic motion diagnostics).
+@@ -197,6 +198,7 @@
+         sampleReturnPhase,
+         nativeCard,
+         reading,
++        threadEntrance,
+       );
+ 
+   @override
+@@ -213,6 +215,7 @@
+     sampleReturnPhase,
+     nativeCard,
+     reading,
++    threadEntrance,
+   );
+ }
+ 
+@@ -226,6 +229,9 @@
+   double _shift = 0, _shade = 0;
+   bool _visible = true, _rtl = false, _reading = false;
+   int _alpha = 255;
++  bool _threadEntrance = false;
++  double _zoom = 1;
++  final _zoomLayer = LayerHandle<TransformLayer>();
+   final _opacityLayer = LayerHandle<OpacityLayer>();
+   final Paint _edge = Paint();
+   bool? _edgeRtl;
+@@ -252,6 +258,7 @@
+     bool sampleReturnPhase,
+     ForumNativeCardPose? nativeCard,
+     bool reading,
++    bool threadEntrance,
+   ) {
+     if (_page == page &&
+         _cover == cover &&
+@@ -261,6 +268,7 @@
+         _restoreSettledReturn == restoreSettledReturn &&
+         _sampleReturnPhase == sampleReturnPhase &&
+         _reading == reading &&
++        _threadEntrance == threadEntrance &&
+         _nativeCard == nativeCard)
+       return;
+     if (!restoreSettledReturn) {
+@@ -306,6 +314,8 @@
+     final wasVisible = _visible;
+     _nativeCard = nativeCard;
+     _reading = reading;
++    _threadEntrance = threadEntrance;
++    _zoom = 1;
+     _alpha = 255;
+     if (reading) {
+       // One route clock drives translation and opacity. Keep the source
+@@ -314,7 +324,26 @@
+       final presence = _primaryReturning ? t * t : t * (2 - t);
+       _visible = nativeCard != null || (page > 0 && cover < 1);
+       _shift = (rtl ? -1.0 : 1.0) * (1 - presence);
+-      _alpha = (255 * presence).round().clamp(0, 255);
++      // Finish blending before the edge settles. During a short return
++      // hold the opaque foreground through the first part of the slide.
++      // Both curves meet fully opaque with zero slope, in either direction.
++      final blend = _primaryReturning
++          ? ((t - .08) / .78).clamp(0.0, 1.0)
++          : (t / .67).clamp(0.0, 1.0);
++      final opacity = _primaryReturning
++          ? blend * blend * (3 - 2 * blend)
++          : blend * (2 - blend);
++      _alpha = (255 * opacity).round().clamp(0, 255);
++      // X-style thread entry: the list stays registered, while the new
++      // surface resolves from slightly closer to the reader. Both poses
++      // meet at identity. An interrupted entry reverses this exact curve.
++      // A settled Back retains the shadow and system gesture geometry.
++      if (threadEntrance && !_primaryReturning && nativeCard == null) {
++        _shift = 0;
++        final fade = (t / .82).clamp(0.0, 1.0);
++        _alpha = (255 * fade * fade * (3 - 2 * fade)).round();
++        _zoom = 1 + .15 * (1 - t) * (1 - t) * (1 + 2 * t);
++      }
+       // Keep the old page readable while the destination arrives. This
+       // veil and the moving edge disappear with the same animation.
+       _shade = cover > 0 ? .18 * cover * (2 - cover) : 0;
+@@ -344,6 +373,10 @@
+             : size.width.clamp(0.0, 520.0)),
+     0,
+   );
++
++  Matrix4 _focusTransform() => Matrix4.diagonal3Values(_zoom, _zoom, 1)
++    ..setEntry(0, 3, size.width * (1 - _zoom) * .5)
++    ..setEntry(1, 3, size.height * (1 - _zoom) * .5);
+ 
+   void _paintReading(PaintingContext context, Offset offset) {
+     if (_alpha == 0) {
+@@ -469,6 +502,7 @@
+         }
+       }
+     }
++    if (_zoom == 1 || !_visible || _alpha == 0) _zoomLayer.layer = null;
+     if (!_visible) {
+       _opacityLayer.layer = null;
+       return;
+@@ -482,7 +516,17 @@
+     _cardTransformLayer.layer = null;
+     _cardClipLayer.layer = null;
+     if (_reading) {
+-      _paintReading(context, offset);
++      if (_zoom != 1 && _alpha > 0) {
++        _zoomLayer.layer = context.pushTransform(
++          true,
++          offset,
++          _focusTransform(),
++          _paintReading,
++          oldLayer: _zoomLayer.layer,
++        );
++      } else {
++        _paintReading(context, offset);
++      }
+       return;
+     }
+     if (_shift == 0 && _shade == 0) {
+@@ -515,8 +559,10 @@
+   @override
+   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+       _interactive &&
+-      result.addWithPaintOffset(
+-        offset: _offset,
++      result.addWithPaintTransform(
++        transform: _zoom != 1
++            ? _focusTransform()
++            : Matrix4.translationValues(_offset.dx, 0, 0),
+         position: position,
+         hitTest: (result, local) =>
+             super.hitTestChildren(result, position: local),
+@@ -527,6 +573,8 @@
+     final card = _nativeCard;
+     if (card != null) {
+       if (card.foreground) transform.multiply(_cardTransform(card));
++    } else if (_zoom != 1) {
++      transform.multiply(_focusTransform());
+     } else {
+       transform.translate(_offset.dx, 0.0);
+     }
+@@ -539,6 +587,7 @@
+ 
+   @override
+   void dispose() {
++    _zoomLayer.layer = null;
+     _opacityLayer.layer = null;
+     _cardTransformLayer.layer = null;
+     _cardClipLayer.layer = null;
+diff --git a/v0.3.12/lib/widgets/motion/scene_motion.dart b/v0.3.12/lib/widgets/motion/scene_motion.dart
+--- a/v0.3.12/lib/widgets/motion/scene_motion.dart
++++ b/v0.3.12/lib/widgets/motion/scene_motion.dart
+@@ -72,6 +72,7 @@
+     super.allowSnapshotting = true,
+     this.allowIncomingTakeOver = true,
+     this.retainMediaRouteTiming = false,
++    this.threadEntrance = false,
+   });
+   // Flutter Hero cannot divert an active push flight to a predictive gesture
+   // until the route direction is reverse. Media routes with a live Hero opt
+@@ -82,6 +83,8 @@
+   /// A photo Hero may share this shorter ordinary detail turn; the
+   /// fullscreen image/video routes provide their own durations.
+   final bool retainMediaRouteTiming;
++  // Only the detail route, never a delegated cover, owns the focus-in.
++  final bool threadEntrance;
+ 
+   Route<dynamic>? _actualPrevious;
+ 
+@@ -437,6 +440,11 @@
+       sampleReturnPhase: sampleReturnPhase && !reduced,
+       nativeCard: nativeCard,
+       reading: reading,
++      threadEntrance:
++          reading &&
++          !delegatedCover &&
++          route is ForumMaterialPageRoute &&
++          route.threadEntrance,
+       child: route is ForumMaterialPageRoute
+           ? route._wrapSurface(child, exposed)
+           : ForumNativeReturnBackdrop(visible: exposed, child: child),
+@@ -634,6 +642,8 @@
+   Duration? _lastInputFrame;
+   double _displayPeriodUs = 0;
+   bool _hasNewSample = false;
++  double _segmentOrigin = 0;
++  int _segmentTicks = 1;
+   bool _markedBack = false;
+ 
+   void _follow(Duration stamp) {
+@@ -653,16 +663,27 @@
+       handleCancelBackGesture();
+       return;
+     }
+-    // Android can deliver 60 Hz gesture events on a 120 Hz display.
+-    // Split only a sparse step over two display frames. A fresh event
+-    // supersedes the remainder. Regular per-vsync input never queues a
+-    // second callback, and an idle finger never drives a continuous ticker.
+-    if (card != null && newSample && last != null && _displayPeriodUs > 0) {
+-      final gap = (stamp - last).inMicroseconds / _displayPeriodUs;
+-      if (gap > 1.5 && gap < 3.5 && _lastValue != null) {
+-        _pendingValue = value;
+-        value = _lastValue! + (value - _lastValue!) * .61;
+-        _frameId = SchedulerBinding.instance.scheduleFrameCallback(_follow);
++    // One input step may span multiple display ticks. Distribute the
++    // distance in route space (after mapping the gesture), anchored to
++    // frame timestamps. A missed tick consumes time, never extra callbacks.
++    // A long pause is a new movement. Never replay an old queue of samples.
++    if (card != null && _displayPeriodUs > 0) {
++      if (newSample) {
++        final gap = last == null
++            ? 1
++            : ((stamp - last).inMicroseconds / _displayPeriodUs).round();
++        _segmentTicks = gap >= 2 && gap <= 4 ? gap : 1;
++        _segmentOrigin = _lastValue!;
++      }
++      if (_segmentTicks > 1) {
++        final elapsed = (stamp - _lastInputFrame!).inMicroseconds;
++        final step = 1 + (elapsed / _displayPeriodUs).round();
++        if (step < _segmentTicks) {
++          _pendingValue = value;
++          value =
++              _segmentOrigin + (value - _segmentOrigin) * step / _segmentTicks;
++          _frameId = SchedulerBinding.instance.scheduleFrameCallback(_follow);
++        }
+       }
+     }
+     if (!_markedBack) {
+@@ -677,6 +698,7 @@
+     // Release at the last rendered position. A late update must never
+     // fight the SDK's cancel animation or move a subsequent route.
+     _lastInputFrame = null;
++    _segmentTicks = 1;
+     _hasNewSample = false;
+     final id = _frameId;
+     if (id != null) SchedulerBinding.instance.cancelFrameCallbackWithId(id);
+diff --git a/v0.3.12/pubspec.yaml b/v0.3.12/pubspec.yaml
+--- a/v0.3.12/pubspec.yaml
++++ b/v0.3.12/pubspec.yaml
+@@ -3,7 +3,7 @@
+ publish_to: 'none'
+ 
+ # Separate offline Android package.
+-version: 0.3.12+26
++version: 0.3.12+27
+ 
+ environment:
+   sdk: ^3.8.1
+diff --git a/GIT-HANDOFF.md b/GIT-HANDOFF.md
+--- a/GIT-HANDOFF.md
++++ b/GIT-HANDOFF.md
+@@ -1,10 +1,8 @@
+-# +26 源码交接
++# Plus27
+ 
+-完整工程已更新到 +26。直接解压可构建，无需应用补丁。基于上传的 RDFZ-Forum-Plus25-Source.zip 修改，详见 [新旧版本对照](MOTION-PLUS26.md)。不再附带仅对应 +23 的旧 bundle。
++本包已含完整修改。接手前请读 [修改和待办](MOTION-PLUS27.md)。
+ 
+-若已有一份未改动的 +25 离线源码，可将本包 Plus25-to-Plus26.patch 放到它的上一级目录，再从 +25 根目录核对并应用。
++若在未修改的 Plus26 源码上增量更新，可从 Plus26 根目录执行以下命令。完整包不需要再次应用补丁。
+ 
+-    git apply --check ../Plus25-to-Plus26.patch
+-    git apply ../Plus25-to-Plus26.patch
+-
+-补丁仅对应 +25 离线源码及随附说明。它不包含签名私钥、APK 和旧的 Git 对象，也不会操作远程仓库。
++    git apply --check ../Plus26-to-Plus27.patch
++    git apply ../Plus26-to-Plus27.patch
+diff --git a/v0.3.12/test/plus26_routes_test.dart b/v0.3.12/test/plus26_routes_test.dart
+--- a/v0.3.12/test/plus26_routes_test.dart
++++ b/v0.3.12/test/plus26_routes_test.dart
+@@ -74,19 +74,26 @@
+       await t.pump(frame);
+       await t.pump(frame);
+       final detail = find.byType(PostDetailScreen);
+-      final x = t.getTopLeft(detail).dx;
++      // Plus27 switches the thread entrance to a centered cross-zoom.
++      // The board keeps its horizontal turn and Back keeps its old release.
++      final startRect = t.getRect(detail);
+       await t.pump(const Duration(milliseconds: 60));
+-      final next = t.getTopLeft(detail).dx;
+-      if (reduced) {
+-        expect(x, 0);
+-        expect(next, 0);
+-      } else {
+-        expect(x, inExclusiveRange(35, 49));
+-        expect(next, inExclusiveRange(0, x));
+-      }
++      final midRect = t.getRect(detail);
+       await qaSettle(t);
+       final original = t.getRect(detail);
+       expect(original.left, 0);
++      if (reduced) {
++        expect(startRect, original);
++        expect(midRect, original);
++      } else {
++        expect(startRect.width / original.width, inExclusiveRange(1.13, 1.151));
++        expect(
++          midRect.width,
++          inExclusiveRange(original.width, startRect.width),
++        );
++        expect((startRect.center - original.center).distance, lessThan(.01));
++        expect((midRect.center - original.center).distance, lessThan(.01));
++      }
+       if (!reduced) {
+         for (final edge in [0, 1]) {
+           expect(
+diff --git a/MOTION-PLUS27.md b/MOTION-PLUS27.md
+new file mode 100644
+--- /dev/null
++++ b/MOTION-PLUS27.md
+@@ -0,0 +1,42 @@
++# 附中论坛 Plus27 源码交接
++
++本包是离线测试版 0.3.12+27 的当前源码。可直接解压，不需要先应用补丁。以下路径相对于 v0.3.12。最后加入的是 X 式点帖进入，整包仍需真机验收。
++
++## 当前代码
++
++- 个人页的帖子、回复、媒体、喜欢四栏换成同一条动画时间线。去掉灰色水波块，按下时文字轻压，指示条在绘制阶段拉伸回落。空状态左右相邻滑动，快速反向接续当前位置。真实列表单独滑入，避免同时挂两份播放器。保留各栏滚动位置。主要代码在 lib/search_profile/profile_page.dart。
++- 媒体栏先筛选有媒体的已授权原始记录，再按可见单元格生成显示数据。见 lib/app/slots.dart 与 lib/search_profile/sp_common.dart。
++- 系统侧滑在高刷下按实际帧间隔拆分稀疏输入。2、3、4 帧分别等分，密集输入直接跟进，松手丢弃未画完的旧输入。保留居中缩页、阴影、取消回弹和重新接手。见 lib/widgets/motion/scene_motion.dart。设置的「页面流畅度」增加个人页切栏首帧分组。
++- X 参考视频约 0.50–0.70 秒是点帖进入。详情从中心 1.15 倍收回到 1 倍并淡入，列表保持原位。1.15 是按录屏估算的初值。通过 lib/app/routes.dart 及 lib/compose_detail/post_detail_screen.dart 开启 threadEntrance，在 lib/widgets/motion/page_return.dart 中绘制并同步点击坐标。已完成入场后的返回仍走原有分支。分区列表自身的横向切换保留。
++
++## 接下来要改和要验的地方
++
++1. 优先对照 X 录屏，逐帧检查首页和浏览分区点进相同帖子。观察 0–100 毫秒新旧文字是否重叠太久，图片与回复栏是否同步，首帧是否空白。按结果微调 threadEntrance 分支的缩放幅度和淡入窗口。X 中底栏留在原处，当前论坛仍采用详情页自己的回复栏布局，暂未移植常驻底栏。
++2. 覆盖中途按返回、左右边缘侧滑取消、快速重新接手、点图、GIF、视频转全屏及输入法弹起。若媒体出现双影，先检查 Hero 飞行与整页缩放是否叠加，保留原视频控制器和阅读位置。
++3. 用真实 120 Hz 安卓设备分别采样个人页连点、首页进帖、分区进帖、侧滑和视频播放。设置和隐私 → 关于人大附中论坛 → 页面流畅度 → 采样 12 秒。记录 UI 与光栅阶段耗时、超过 8.33 毫秒的次数和显示刷新率。对照实际可呈现帧，不能用录屏帧率或构建次数替代。
++4. 在加入 X 入场后的最终代码上重新跑全套回归，包含额外 400 帖和 400 回复。检查浅色、深色、轻快、减少动画和大字体。当前没有最终版真机帧率结论，也没有完成视频掉帧修复的验证。
++
++## 已测数据的范围
++
++Flutter 3.32.8，396 × 880 逻辑像素，DPR 2，模拟每步 8,333 微秒。个人页按回复、媒体、帖子、喜欢、媒体、帖子顺序连点。下表为加入最新 X 点帖效果之前的独立测试。空状态相邻滑动的最终版本包含单独绘制边界。抽样脚本为 tool/quality/plus27_motion_audit_test.dart。
++
++| 指标 | Plus26 | Plus27 个人页修订 |
++| --- | ---: | ---: |
++| 六次切栏累计构建回调 | 7,686 | 1,092 |
++| 六次切栏累计绘制回调 | 19,640 | 8,398 |
++| 单帧构建峰值 | 182 | 130 |
++| 系统每三帧送一次位置时的位移分配 | 61%、39%、0% | 各三分之一 |
++
++以上属于 Flutter 测试环境，不能据此承诺手机稳定 120 帧。原始日志在包内 audit-plus27 目录，文件名中的 pre-x 表示加入 X 转场前。未附用户录屏、私钥、设备路径或 APK。
++
++## 复测命令
++
++在解压后的源码根目录运行 bash build_experience_apk.sh 可构建独立 arm64 测试包，需本机 Flutter 和 Android SDK。应用 ID 为 campus.rdfz.forum.offline.preview.ux27，与旧版独立安装。运行测试可用以下命令。
++
++    cd v0.3.12
++    flutter pub get --enforce-lockfile
++    flutter analyze lib test
++    flutter test --no-pub
++    flutter test --no-pub -r expanded tool/quality/plus27_motion_audit_test.dart
++    ROWS=400 flutter test --no-pub -r expanded tool/quality/plus26_navigation_audit_test.dart
++    flutter test --no-pub tool/quality/offline0312_native_predictive_card_actual_test.dart tool/quality/offline0312_native_regrasp_actual_test.dart tool/quality/offline_route_video_guard_actual_test.dart
+diff --git a/v0.3.12/test/plus27_profile_test.dart b/v0.3.12/test/plus27_profile_test.dart
+new file mode 100644
+--- /dev/null
++++ b/v0.3.12/test/plus27_profile_test.dart
+@@ -0,0 +1,226 @@
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:tweaxy/app/forum_scope.dart';
++import 'package:tweaxy/app/routes.dart';
++import 'package:tweaxy/search_profile/profile_page.dart';
++import 'package:tweaxy/search_profile/sp_common.dart';
++import 'package:tweaxy/theme/appearance_controller.dart';
++import 'package:tweaxy/theme/appearance_preferences.dart';
++import 'package:tweaxy/theme/x_theme.dart';
++import 'package:tweaxy/widgets/motion/elastic_press.dart';
++
++import 'plus25_navigation_test.dart' show fixture;
++
++Future<AppearanceController> profile(
++  WidgetTester t, {
++  bool rtl = false,
++  MotionStyle style = MotionStyle.vivid,
++  XProfilePage page = const XProfilePage(),
++}) async {
++  t.view.devicePixelRatio = 2;
++  t.view.physicalSize = const Size(792, 1760);
++  addTearDown(t.view.reset);
++  final prefs = AppearanceController.memory()..setMotion(style);
++  addTearDown(prefs.dispose);
++  await t.pumpWidget(
++    AppearanceScope(
++      controller: prefs,
++      child: MaterialApp(
++        theme: buildXTheme(
++          brightness: rtl ? Brightness.dark : Brightness.light,
++        ),
++        home: Scaffold(
++          body: Directionality(
++            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
++            child: page,
++          ),
++        ),
++      ),
++    ),
++  );
++  await t.pumpAndSettle();
++  return prefs;
++}
++
++void main() {
++  testWidgets(
++    'empty state labels occupy adjacent viewports, including on an early reverse',
++    (t) async {
++      await profile(t);
++      await t.tap(find.text('回复'));
++      await t.pumpAndSettle();
++      await t.tap(find.text('媒体'));
++      await t.pump();
++      final reply = find.text('还没有回复'), media = find.text('还没有媒体');
++      double x(Finder f) => t.getCenter(f).dx;
++      double gap() => x(media) - x(reply);
++      for (int i = 0; i < 5; i++) {
++        await t.pump(const Duration(microseconds: 8333));
++        expect(gap(), closeTo(396, .01));
++      }
++      final before = x(media);
++      await t.tap(find.text('回复'));
++      await t.pump();
++      expect(x(media), closeTo(before, .01));
++      for (int i = 0; i < 16; i++) {
++        await t.pump(const Duration(microseconds: 8333));
++        expect(gap(), closeTo(396, .01));
++      }
++      await t.pumpAndSettle();
++      expect(x(reply), closeTo(198, .01));
++      expect(media, findsNothing);
++      expect(t.binding.transientCallbackCount, 0);
++    },
++  );
++  final stroke = find.byKey(const Key('profile-tab-indicator'));
++  for (final rtl in [false, true]) {
++    testWidgets(
++      'an interrupted jump retargets the painted stroke and the new content (rtl=$rtl)',
++      (t) async {
++        final ac = await profile(t, rtl: rtl);
++        double x(Finder f) => t.getCenter(f).dx;
++        final origin = x(stroke);
++        final last = find.text('喜欢');
++        final pointer = await t.startGesture(t.getCenter(last));
++        await t.pump();
++        await t.pump(const Duration(milliseconds: 60));
++        final press = t.renderObject<RenderElasticPress>(
++          find.ancestor(of: last, matching: find.byType(ElasticPress)),
++        );
++        expect(press.contactColor.a, 0);
++        expect(press.contactScale, lessThan(1));
++        expect(x(stroke), origin);
++        await pointer.up();
++        await t.pump();
++        await t.pump(const Duration(milliseconds: 58));
++        final midway = x(stroke);
++        final ratio = (midway - origin) / (x(last) - origin);
++        expect(ratio, inExclusiveRange(0, 1));
++        final label = find.text('还没有喜欢的帖子');
++        expect((x(label) - 198) * (rtl ? -1 : 1), greaterThan(0));
++        expect(find.text('还没有媒体'), findsNothing);
++        expect(find.text('还没有回复'), findsNothing);
++        await t.tap(find.text('帖子'));
++        await t.pump();
++        expect(x(stroke), closeTo(midway, .01));
++        await t.pump(const Duration(milliseconds: 34));
++        expect((x(stroke) - origin).abs(), lessThan((midway - origin).abs()));
++        ac.setMotion(MotionStyle.off);
++        await t.pump();
++        expect(x(stroke), closeTo(origin, .01));
++        expect(label, findsNothing);
++        await t.tap(find.text('媒体'));
++        await t.pump();
++        expect(x(stroke), closeTo(x(find.text('媒体')), .01));
++        expect(x(find.text('还没有媒体')), closeTo(198, .01));
++        await t.pumpAndSettle();
++        expect(t.binding.transientCallbackCount, 0);
++      },
++    );
++  }
++  testWidgets(
++    'translated content can be tapped and restores the deep list on revisit',
++    (t) async {
++      var presses = 0;
++      final keys = List.generate(4, (i) => ValueKey('tap-$i'));
++      await profile(
++        t,
++        style: MotionStyle.quick,
++        page: XProfilePage(
++          tabBuilder: (_, tab) => List.generate(
++            tab == 1 ? 1 : 60,
++            (i) => SizedBox(
++              height: 76,
++              child: Align(
++                alignment: Alignment.centerLeft,
++                child: GestureDetector(
++                  key: i == 0 ? keys[tab] : null,
++                  behavior: HitTestBehavior.opaque,
++                  onTap: () => presses++,
++                  child: const SizedBox(width: 20, height: 50),
++                ),
++              ),
++            ),
++          ),
++        ),
++      );
++      final scroll = t
++          .widget<CustomScrollView>(find.byType(CustomScrollView))
++          .controller!;
++      scroll.jumpTo(756);
++      await t.pumpAndSettle();
++      await t.tap(find.text('回复'));
++      await t.pump();
++      await t.pump(const Duration(milliseconds: 15));
++      final row = find.byKey(keys[1]);
++      expect(t.getTopLeft(row).dx, greaterThan(10));
++      await t.tap(row);
++      expect(presses, 1);
++      await t.pump(const Duration(milliseconds: 145));
++      expect(t.getTopLeft(row).dx, closeTo(0, .01));
++      await t.tap(find.text('帖子'));
++      await t.pumpAndSettle();
++      expect(scroll.offset, closeTo(756, 1));
++      expect(row, findsNothing);
++      expect(t.takeException(), isNull);
++    },
++  );
++  testWidgets('actual profile media selection skips 500 text rows', (t) async {
++    final store = await fixture();
++    final nav = GlobalKey<NavigatorState>();
++    await t.pumpWidget(
++      ForumScope(
++        store: store,
++        child: MaterialApp(
++          theme: buildXTheme(),
++          navigatorKey: nav,
++          home: const Scaffold(),
++          onGenerateRoute: AppRoutes.onGenerateRoute,
++        ),
++      ),
++    );
++    nav.currentState!.pushNamed(
++      AppRoutes.profile,
++      arguments: ProfileArgs(handle: 'orbit'),
++    );
++    await t.pumpAndSettle();
++    final page = t.widget<XProfilePage>(find.byType(XProfilePage));
++    expect(page.posts.length, greaterThan(500));
++    store.people = 0;
++    await t.tap(find.text('媒体').hitTestable().first);
++    await t.pumpAndSettle();
++    debugPrint(
++      'PROFILE_MEDIA rows=${page.posts.length} userLookups=${store.people}',
++    );
++    expect(store.people, lessThan(25));
++    expect(t.takeException(), isNull);
++    await t.pumpWidget(const SizedBox.shrink());
++    store.dispose();
++  });
++  test(
++    'projection keeps source order and only resolves requested media rows',
++    () {
++      var converted = 0;
++      final source = ProfileRows<int>(
++        () => List.generate(400, (i) => i),
++        (i) => 'id$i',
++        (i) {
++          converted++;
++          return SpPost(
++            id: 'id$i',
++            author: 'a',
++            handle: 'a',
++            text: 'text',
++            videoFile: i % 2 == 0 ? 'local.mp4' : null,
++          );
++        },
++        hasMedia: (i) => i % 2 == 0,
++      );
++      expect(source.media.length, 200);
++      expect(converted, 0);
++      expect(source.media[2].id, 'id4');
++      expect(source.media[2], same(source[4]));
++      expect(converted, 1);
++    },
++  );
++}
+diff --git a/v0.3.12/tool/quality/plus27_motion_audit_test.dart b/v0.3.12/tool/quality/plus27_motion_audit_test.dart
+new file mode 100644
+--- /dev/null
++++ b/v0.3.12/tool/quality/plus27_motion_audit_test.dart
+@@ -0,0 +1,168 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:tweaxy/search_profile/profile_page.dart';
++import 'package:tweaxy/theme/appearance_controller.dart';
++import 'package:tweaxy/theme/appearance_preferences.dart';
++import 'package:tweaxy/theme/x_theme.dart';
++import 'package:tweaxy/widgets/motion/page_return.dart';
++import 'package:tweaxy/widgets/motion/scene_motion.dart';
++import 'offline0312_native_predictive_card_actual_test.dart' show nativeBack;
++
++// A reproducible event trace. These are framework counts, never GPU timings.
++void main() {
++  const dt = Duration(microseconds: 8333);
++  testWidgets('profile: replay six taps from the clip at 120 Hz', (t) async {
++    t.view.devicePixelRatio = 2;
++    t.view.physicalSize = const Size(792, 1760);
++    t.view.display.refreshRate = 120;
++    addTearDown(t.view.reset);
++    addTearDown(t.view.display.resetRefreshRate);
++    final prefs = AppearanceController.memory()..setMotion(MotionStyle.vivid);
++    addTearDown(prefs.dispose);
++    await t.pumpWidget(
++      AppearanceScope(
++        controller: prefs,
++        child: MaterialApp(
++          theme: buildXTheme(),
++          home: const Scaffold(body: XProfilePage()),
++        ),
++      ),
++    );
++    await t.pumpAndSettle();
++    final oldBuild = debugOnRebuildDirtyWidget, oldPaint = debugOnProfilePaint;
++    var builds = 0, paints = 0, peak = 0, previous = 0;
++    debugOnRebuildDirtyWidget = (el, f) {
++      builds++;
++      oldBuild?.call(el, f);
++    };
++    debugOnProfilePaint = (obj) {
++      paints++;
++      oldPaint?.call(obj);
++    };
++    Future<void> tick(int n) async {
++      for (int i = 0; i < n; i++) {
++        await t.pump(dt);
++        if (builds - previous > peak) peak = builds - previous;
++        previous = builds;
++      }
++    }
++
++    try {
++      for (final (tab, frames) in [
++        ('回复', 23),
++        ('媒体', 21),
++        ('帖子', 11),
++        ('喜欢', 32),
++        ('媒体', 19),
++        ('帖子', 56),
++      ]) {
++        final g = await t.startGesture(t.getCenter(find.text(tab)));
++        await tick(4);
++        await g.up();
++        await tick(frames - 4);
++      }
++    } finally {
++      debugOnRebuildDirtyWidget = oldBuild;
++      debugOnProfilePaint = oldPaint;
++    }
++    debugPrint('PROFILE builds=$builds paints=$paints peak=$peak');
++    await t.pumpAndSettle();
++    expect(find.text('还没有帖子'), findsOneWidget);
++    expect(
++      t.getCenter(find.byKey(const Key('profile-tab-indicator'))).dx,
++      closeTo(t.getCenter(find.text('帖子')).dx, .5),
++    );
++    expect(t.takeException(), isNull);
++  });
++
++  testWidgets('ordinary reading transition opacity layer lifetime', (t) async {
++    Future<int> count(int length, bool reverse) async {
++      int n = 0;
++      for (int i = 0; i * 8333 < length; i++) {
++        final p = i * 8333 / length;
++        await t.pumpWidget(
++          ForumPageTurn(
++            page: reverse ? 1 - p : p,
++            cover: 0,
++            background: Colors.white,
++            rtl: false,
++            reading: true,
++            child: const RepaintBoundary(child: ColoredBox(color: Colors.red)),
++          ),
++          duration: dt,
++        );
++        if (t.layers.whereType<OpacityLayer>().isNotEmpty) n++;
++      }
++      return n;
++    }
++
++    final enter = await count(SceneMotion.readingEnter.inMicroseconds, false);
++    final leave = await count(SceneMotion.readingExit.inMicroseconds, true);
++    debugPrint('LAYERS enter=$enter leave=$leave');
++    expect(enter, greaterThan(0));
++    expect(leave, greaterThan(0));
++  });
++  for (final hz in [90, 120]) {
++    testWidgets('sparse periodic Android input at $hz Hz', (t) async {
++      final dt = Duration(microseconds: (1000000 / hz).round());
++      t.view.display.refreshRate = hz.toDouble();
++      addTearDown(t.view.display.resetRefreshRate);
++      t.view.systemGestureInsets = const FakeViewPadding(left: 44, right: 44);
++      addTearDown(t.view.resetSystemGestureInsets);
++      final prefs = AppearanceController.memory()..setMotion(MotionStyle.vivid);
++      addTearDown(prefs.dispose);
++      final nav = GlobalKey<NavigatorState>();
++      await t.pumpWidget(
++        AppearanceScope(
++          controller: prefs,
++          child: MaterialApp(
++            navigatorKey: nav,
++            theme: buildXTheme().copyWith(platform: TargetPlatform.android),
++            home: const Scaffold(body: Text('underlay')),
++          ),
++        ),
++      );
++      final page = ForumMaterialPageRoute<void>(
++        builder: (_) => const Scaffold(body: Text('top')),
++      );
++      nav.currentState!.push(page);
++      await t.pumpAndSettle();
++      double position() => page.animation!.value;
++      double target(double p) => 1 - ForumNativeCardMotion.preview(p);
++      Future<void> move(double p) async {
++        await nativeBack(t, 'updateBackGestureProgress', progress: p);
++        await t.pump(dt);
++      }
++
++      await nativeBack(t, 'startBackGesture', progress: 0);
++      for (final frames in [2, 3, 4]) {
++        await move(.12);
++        const p = .32;
++        for (int i = 1; i < frames; i++) {
++          await t.pump(dt);
++        }
++        final start = position();
++        final end = target(p);
++        await move(p);
++        final steps = <double>[];
++        var previous = start;
++        for (int i = 0; i < frames; i++) {
++          if (i > 0) await t.pump(dt);
++          steps.add((position() - previous) / (end - start));
++          previous = position();
++        }
++        debugPrint(
++          'STEPS $hz $frames ' +
++              steps.map((v) => v.toStringAsFixed(4)).join(','),
++        );
++        expect(position(), closeTo(end, .0001));
++        expect(steps, everyElement(inInclusiveRange(-.0001, 1.0001)));
++      }
++      await nativeBack(t, 'cancelBackGesture');
++      await t.pumpAndSettle();
++      expect(position(), 1);
++      expect(t.binding.transientCallbackCount, 0);
++    });
++  }
++}
+diff --git a/v0.3.12/tool/quality/plus27_preview_test.dart b/v0.3.12/tool/quality/plus27_preview_test.dart
+new file mode 100644
+--- /dev/null
++++ b/v0.3.12/tool/quality/plus27_preview_test.dart
+@@ -0,0 +1,119 @@
++// Optional replay of the real widget tree. Emit one PNG per synthetic frame.
++// Set PLUS27_FRAMES to an empty folder and CJK_FONT_DIR to the font folder.
++import 'dart:io';
++import 'dart:ui' as ui;
++import 'package:flutter/material.dart';
++import 'package:flutter/rendering.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:tweaxy/app/home_shell.dart';
++import 'package:tweaxy/data/models.dart';
++import 'package:tweaxy/main.dart';
++import 'package:tweaxy/search_profile/profile_page.dart';
++import 'package:tweaxy/theme/appearance_controller.dart';
++import 'package:tweaxy/theme/appearance_preferences.dart';
++import 'advanced_test_support.dart';
++
++void main() {
++  final dir = Platform.environment['PLUS27_FRAMES'];
++  testWidgets(
++    'Plus27 profile taps under light and dark appearance',
++    (t) async {
++      advancedViewport(t);
++      t.view.display.refreshRate = 120;
++      addTearDown(t.view.display.resetRefreshRate);
++      t.view.systemGestureInsets = const FakeViewPadding(left: 44, right: 44);
++      await advancedCjk(t);
++      const channel = MethodChannel('campus.local');
++      final m =
++          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
++      m.setMockMethodCallHandler(
++        channel,
++        (c) async => c.method == 'read' ? '{}' : null,
++      );
++      addTearDown(() => m.setMockMethodCallHandler(channel, null));
++      final store = ForumStore(channel: channel);
++      await store.load();
++      final ac = AppearanceController.memory(
++        initialDark: false,
++        welcomePending: false,
++      )..setMotion(MotionStyle.vivid);
++      final k = GlobalKey();
++      await t.pumpWidget(
++        RepaintBoundary(
++          key: k,
++          child: ForumApp(store: store, appearance: ac),
++        ),
++      );
++      await qaSettle(t);
++      final home = t.state<HomeShellState>(find.byType(HomeShell));
++      home.select(HomeShell.profile);
++      await qaSettle(t);
++      final profile = find.byType(XProfilePage).hitTestable();
++      expect(profile, findsOneWidget);
++      int index = 0;
++      final out = Directory(dir!)..createSync(recursive: true);
++      Future<void> frames(int n) async {
++        for (var i = 0; i < n; i++) {
++          await t.pump(const Duration(microseconds: 8333));
++          expect(t.takeException(), isNull);
++          final rb =
++              k.currentContext!.findRenderObject()! as RenderRepaintBoundary;
++          final file = File(
++            out.path + '/' + (index++).toString().padLeft(4, '0') + '.png',
++          );
++          await t.runAsync(() async {
++            final im = await rb.toImage(pixelRatio: 2);
++            try {
++              final png = await im.toByteData(format: ui.ImageByteFormat.png);
++              file.writeAsBytesSync(
++                png!.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes),
++              );
++            } finally {
++              im.dispose();
++            }
++          });
++        }
++      }
++
++      Future<void> press(String label, int ticks) async {
++        final tab = find
++            .descendant(
++              of: find.byType(XProfilePage),
++              matching: find.text(label),
++            )
++            .hitTestable()
++            .first;
++        final pointer = await t.startGesture(t.getCenter(tab));
++        await frames(5);
++        await pointer.up();
++        await frames(ticks - 5);
++      }
++
++      await frames(24);
++      for (final (label, n) in [
++        ('回复', 23),
++        ('媒体', 21),
++        ('帖子', 11),
++        ('喜欢', 32),
++        ('媒体', 19),
++        ('帖子', 56),
++      ]) {
++        await press(label, n);
++      }
++      ac.setDark(true);
++      await frames(53);
++      for (final name in ['回复', '媒体', '喜欢', '帖子']) {
++        await press(name, 52);
++      }
++      await frames(15);
++      debugPrint('PROFILE_CAPTURE $index frames');
++      await t.pumpWidget(const SizedBox.shrink());
++      await t.pump();
++      ac.dispose();
++      store.dispose();
++    },
++    skip: dir == null,
++    timeout: const Timeout(Duration(minutes: 12)),
++  );
++}
+diff --git a/audit-plus27/plus26-motion.txt b/audit-plus27/plus26-motion.txt
+new file mode 100644
+--- /dev/null
++++ b/audit-plus27/plus26-motion.txt
+@@ -0,0 +1,8 @@
++PROFILE builds=7686 paints=19640 peak=182
++LAYERS enter=24 leave=25
++STEPS 90 2 0.6100,0.3900
++STEPS 90 3 0.6100,0.3900,-0.0000
++STEPS 90 4 1.0000,-0.0000,-0.0000,-0.0000
++STEPS 120 2 0.6100,0.3900
++STEPS 120 3 0.6100,0.3900,-0.0000
++STEPS 120 4 1.0000,-0.0000,-0.0000,-0.0000
+diff --git a/audit-plus27/plus27-motion-pre-x.txt b/audit-plus27/plus27-motion-pre-x.txt
+new file mode 100644
+--- /dev/null
++++ b/audit-plus27/plus27-motion-pre-x.txt
+@@ -0,0 +1,9 @@
++PROFILE builds=1092 paints=8398 peak=130
++LAYERS enter=16 leave=19
++STEPS 90 2 0.5000,0.5000
++STEPS 90 3 0.3333,0.3333,0.3333
++STEPS 90 4 0.2500,0.2500,0.2500,0.2500
++STEPS 120 2 0.5000,0.5000
++STEPS 120 3 0.3333,0.3333,0.3333
++STEPS 120 4 0.2500,0.2500,0.2500,0.2500
++PROFILE_MEDIA rows=501 userLookups=0
+diff --git a/audit-plus27/plus26-extra400.txt b/audit-plus27/plus26-extra400.txt
+new file mode 100644
+--- /dev/null
++++ b/audit-plus27/plus26-extra400.txt
+@@ -0,0 +1,30 @@
++TRACE thread.first 844 174 844 174 ()
++TRACE thread.second 140 651 140 651 ()
++TRACE thread.move 520 1245 51 51 ()
++TRACE profile.first 899 166 899 166 ()
++TRACE profile.second 119 926 119 926 ()
++TRACE profile.move 468 933 84 141 ()
++TRACE toThread.start 92 173 92 173 ()
++TRACE toThread.drag 282 511 106 148 ()
++TRACE toThread.release 85 31 85 31 ()
++TRACE toThread.finish 548 864 75 33 ()
++TRACE toFeed.start 57 34 57 34 ()
++TRACE toFeed.drag 262 396 86 33 ()
++TRACE toFeed.release 105 31 105 31 ()
++TRACE toFeed.finish 479 980 50 136 ()
++TRACE tab1 717 873 717 873 ()
++TRACE tab2 383 368 383 368 ()
++TRACE tab3 372 392 372 392 ()
++TRACE tab0 93 320 93 320 ()
++TRACE tab3 93 476 93 476 ()
++TRACE tab1 89 138 89 138 ()
++TRACE board.first 324 344 324 344 ()
++TRACE board.second 63 101 63 101 ()
++TRACE board.move 1631 2489 63 96 ()
++TRACE boardThread.first 982 52 982 52 ()
++TRACE boardThread.second 142 651 142 651 ()
++TRACE boardThread.move 526 1245 57 51 ()
++TRACE toBoard.start 63 34 63 34 ()
++TRACE toBoard.drag 262 396 86 33 ()
++TRACE toBoard.release 245 31 245 31 ()
++TRACE toBoard.finish 471 864 46 33 ()
+diff --git a/audit-plus27/plus27-extra400-pre-x.txt b/audit-plus27/plus27-extra400-pre-x.txt
+new file mode 100644
+--- /dev/null
++++ b/audit-plus27/plus27-extra400-pre-x.txt
+@@ -0,0 +1,30 @@
++TRACE thread.first 844 174 844 174 ()
++TRACE thread.second 140 651 140 651 ()
++TRACE thread.move 520 1245 51 51 ()
++TRACE profile.first 898 166 898 166 ()
++TRACE profile.second 119 927 119 927 ()
++TRACE profile.move 468 933 84 141 ()
++TRACE toThread.start 92 173 92 173 ()
++TRACE toThread.drag 282 396 106 33 ()
++TRACE toThread.release 85 31 85 31 ()
++TRACE toThread.finish 548 864 75 33 ()
++TRACE toFeed.start 57 34 57 34 ()
++TRACE toFeed.drag 262 396 86 33 ()
++TRACE toFeed.release 105 31 105 31 ()
++TRACE toFeed.finish 479 980 50 136 ()
++TRACE tab1 717 873 717 873 ()
++TRACE tab2 383 368 383 368 ()
++TRACE tab3 370 393 370 393 ()
++TRACE tab0 93 320 93 320 ()
++TRACE tab3 93 340 93 340 ()
++TRACE tab1 89 138 89 138 ()
++TRACE board.first 324 344 324 344 ()
++TRACE board.second 63 101 63 101 ()
++TRACE board.move 1631 2489 63 96 ()
++TRACE boardThread.first 983 52 983 52 ()
++TRACE boardThread.second 142 651 142 651 ()
++TRACE boardThread.move 526 1245 57 51 ()
++TRACE toBoard.start 63 34 63 34 ()
++TRACE toBoard.drag 262 396 86 33 ()
++TRACE toBoard.release 246 31 246 31 ()
++TRACE toBoard.finish 471 864 46 33 ()

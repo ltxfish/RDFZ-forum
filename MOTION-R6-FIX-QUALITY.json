@@ -1,0 +1,306 @@
+{
+  "canonical": "88e4822c46ff9671486be33f8a235386696320c34a7aaaa9999c7a769a2e57f0",
+  "count": 428,
+  "version": "0.3.12+19",
+  "source_copies": [
+    {
+      "name": "r6-six-fix-integration",
+      "source_canonical": "88e4822c46ff9671486be33f8a235386696320c34a7aaaa9999c7a769a2e57f0",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    },
+    {
+      "name": "r6-six-fix-final-qa-formal",
+      "source_canonical": "88e4822c46ff9671486be33f8a235386696320c34a7aaaa9999c7a769a2e57f0",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    },
+    {
+      "name": "r6-six-fix-final-qa-actual",
+      "source_canonical": "88e4822c46ff9671486be33f8a235386696320c34a7aaaa9999c7a769a2e57f0",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    }
+  ],
+  "runs": [
+    {
+      "name": "formal-first",
+      "exit": 0,
+      "log_sha256": "280d8e1569fc722fcfdc1b1568dafb2549300fcd3e0ac5512e6d437d626ef7c8",
+      "failures": [],
+      "passed": 347,
+      "failed": 0,
+      "total": 347
+    },
+    {
+      "name": "actual-attachment-regression",
+      "exit": 0,
+      "log_sha256": "a7ad6820e4a8c20b6e567fe811ee176c1fe6bdb4b0e8697543635104e87ebc17",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-dm-privacy",
+      "exit": 0,
+      "log_sha256": "7ef00d91194f78413f180220374eb638d536a6391b55dc6cdbdfc3ad08c2c764",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-a4",
+      "exit": 0,
+      "log_sha256": "5fd4f5b1dcf8e2e6d8e5ea8c16d5dcaa421dcbc31e1117a4f84500347750c1ba",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-identity",
+      "exit": 0,
+      "log_sha256": "4f7eea1ee2242bae137e580b766c3ac3a51fa142af1a893e74cdef14aeebd816",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-mark-top",
+      "exit": 0,
+      "log_sha256": "d69499e3210c8620b8d030a2169eb3cd8864b0f013d976c11fe3afb10728b064",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-metadata",
+      "exit": 0,
+      "log_sha256": "f4a50a1aaf2d5c1a6e049e3aa5afe3b6027dc9d8de1d2e81d668ab4071b52efc",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-feed-reactions",
+      "exit": 0,
+      "log_sha256": "c1daf4c4bfb3690bec6bde17c213da5cf3c81a11430cb9923249e7c9f11500f3",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-feed-return-shared",
+      "exit": 0,
+      "log_sha256": "4be7c49a8bc5d64d0daae794d86721683317e7483a349f6521fa7257fd7f9600",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-feed-reveal",
+      "exit": 0,
+      "log_sha256": "f01a6de1f1a67a16dcd43e9a01b6ee64bf4ed02acb75831a2177b75f3cf1f0dd",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-surface",
+      "exit": 0,
+      "log_sha256": "5543b56385d5f3990de8a159587dc2161509bc32dfc8061fbb77146f92ef7f07",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-fix-accent",
+      "exit": 0,
+      "log_sha256": "016f4ed2cd25ad0544944d80523150e277b6d1827cd5c035ddd1461b409f0424",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-fix-caret",
+      "exit": 0,
+      "log_sha256": "274eec1ac8ac0214b6a949b2271d4f606dcc7f1e396fc15d56824321d613e602",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-fix-class",
+      "exit": 0,
+      "log_sha256": "dc498763401bdb331245a179e1153ab3ab1d1dbc682ef145e25813c9e3cf6f29",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-fix-gif",
+      "exit": 0,
+      "log_sha256": "4fcb5e7216c44fc9f49316329466265e70401027957479072fa0407d14f7fe11",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-fix-tg",
+      "exit": 0,
+      "log_sha256": "858468728d11b5ee84f7d46353b808732724c74578954320272769c017a660db",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-gif-early",
+      "exit": 0,
+      "log_sha256": "84ad69518043a2ed459935427643ac30c941605498b5568f6bb997d3a018badf",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-gif-index-revoke",
+      "exit": 0,
+      "log_sha256": "5333ce2079edbf0f7058f179a60fab3d6f9cb8908586de16b259940f71aeba23",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-gif-multiple",
+      "exit": 0,
+      "log_sha256": "edf810fd9c04e4ba2bf28e20bead9569a61bfafb28fe992fabc6d33a6429a56d",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-flight-paper",
+      "exit": 0,
+      "log_sha256": "73ca47fff68816de4e7520c4885596c99f8375a12d371781bd4fc5e5d177041a",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-flight-paper-revoke",
+      "exit": 0,
+      "log_sha256": "d253312281f659d9d150513e72e254567dd40208fdfe83d765fd25f15e4e490d",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-latency",
+      "exit": 0,
+      "log_sha256": "5f2bd5eb810bf7fb39dda8f16bca72e5e219dac30cb4114eeea5eb6155ecb553",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-primary",
+      "exit": 0,
+      "log_sha256": "07d5758cb804c705e808cc94f487c60ab555bac81100017141f075b23798114d",
+      "failures": [],
+      "passed": 148,
+      "failed": 0,
+      "total": 148
+    },
+    {
+      "name": "actual-refresh-header",
+      "exit": 0,
+      "log_sha256": "4ef738d5eba769eeadd05f033388d0b430ef7dde77ddaccce9d23cf56714b61f",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-refresh-seam",
+      "exit": 0,
+      "log_sha256": "a7dd5a1f3cecc6a39ff950356652c3767fd67b826de926af6f3f20204a62c7c8",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-viewer-hit",
+      "exit": 0,
+      "log_sha256": "7e0728587aaf9fcc9545d89c0481c91b2181ad51cd597190cccfe87665f0b0b0",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-wave",
+      "exit": 0,
+      "log_sha256": "5b42c970f95bb13196d1d007e977e5119e1afea390ddce648787748d0b98bdbe",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "workflow-analyze",
+      "exit": 0,
+      "log_sha256": "23857e734f854f01fa24ab9b0dc7aa2d646dbf19ea2d827807d18b7253d2fbe9",
+      "failures": []
+    }
+  ],
+  "actual_unique_files": 94,
+  "actual_extra_variants": 3,
+  "actual_variant_marker_files": [
+    "actual-gif-early-variant.txt",
+    "actual-gif-index-revoke-variant.txt",
+    "actual-video-paper-early-variant.txt"
+  ],
+  "actual_passed": 210,
+  "actual_failed": 0,
+  "formal_unique_files": 65,
+  "formal_passed": 347,
+  "formal_failed": 0,
+  "workflow_analyze_passed": true,
+  "static_workflow": {
+    "workflow_sha256": "b6d4bd23c4d18c739a7d4a3c40e15c0d4ccca2d4c656f8a0d233bea06aa3ca3b",
+    "root_script_sha256": "7c9b2180cade44fc0ef6b580b78623075d6e4c83ea42b63bc8f9f774674f4bce",
+    "root_script_mode": "0755",
+    "root_workflow_original_byte_identical": true,
+    "pinned_official_flutter": "3.32.8",
+    "pinned_jdk": "17",
+    "workflow_parse_ok": true,
+    "production_lock_enforce": true,
+    "source_version": "0.3.12+19",
+    "android_xml_count": 10,
+    "all_android_xml_parse": true,
+    "main_manifest_direct_internet_permission": false,
+    "apk_built_this_turn": false,
+    "physical_android_verified": false,
+    "workflow_not_run": true,
+    "no_human_secrets_in_proof": true
+  },
+  "no_new_apk": true,
+  "not_physical_device": true
+}

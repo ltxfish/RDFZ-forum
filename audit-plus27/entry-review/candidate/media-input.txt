@@ -1,0 +1,71 @@
+00:00 +0: loading v0.3.12/tool/quality/offline_media_photo_motion_actual_test.dart
+00:00 +0: v0.3.12/tool/quality/offline_media_photo_motion_actual_test.dart: actual feed image Hero, native predictive reversal/cancel/commit and revocation
+AFTER follow/reversal: [0.92, 0.8200000000000001, 0.72, 0.5800000000000001, 0.43999999999999995, 0.5700000000000001, 0.77], cancel=0.77, commit=AnimationStatus.dismissed
+00:03 +1: v0.3.12/tool/quality/offline_gif_route_actual_test.dart: actual feed GIF frame survives photo expansion handoff, no empty frame after arrival, local codec resumes and deletion clears
+00:05 +1: v0.3.12/tool/quality/offline_media_photo_motion_actual_test.dart: actual saved offline private image opens true Hero, retains account anchor, clears first frame on revoked session
+private revoke: scheduled before=false, after notification=true
+00:05 +2: v0.3.12/tool/quality/offline_gif_route_actual_test.dart: actual feed GIF frame survives photo expansion handoff, no empty frame after arrival, local codec resumes and deletion clears
+GIF route samples=1:0.07:empty,2:0.14:empty,3:0.22:empty,4:0.29:empty,5:0.36:empty,6:0.43:empty,7:0.51:empty,8:0.58:empty,9:0.65:empty,10:0.72:empty,11:0.80:empty,12:0.87:empty,13:0.94:empty,14:1.00:pixel,15:1.00:pixel,16:1.00:pixel,17:1.00:pixel,18:1.00:pixel,19:1.00:pixel,20:1.00:pixel,21:1.00:pixel,22:1.00:pixel,23:1.00:pixel,24:1.00:pixel,25:1.00:pixel,26:1.00:pixel,27:1.00:pixel,28:1.00:pixel,29:1.00:pixel,30:1.00:pixel,31:1.00:pixel,32:1.00:pixel,33:1.00:pixel,34:1.00:pixel,35:1.00:pixel,36:1.00:pixel; blank-after-completed=0 first=14 seed=338638893 firstHash=338638893
+00:08 +3: v0.3.12/tool/quality/offline_0312_native_input_growth_actual_test.dart: real offline compact and expanded native growth 396
+NATIVE_GROWTH light-compact-00-one frame=Rect.fromLTRB(60.0, 820.5, 336.0, 843.5) nativeHeight=23.0 line=23.0 contained=[true] ink=[400] caret=Rect.fromLTRB(108.0, 820.5, 110.0, 843.5)
+NATIVE_GROWTH light-compact-01-add-first frame=Rect.fromLTRB(60.0, 799.0, 336.0, 845.0) nativeHeight=46.0 line=23.0 contained=[true, true] ink=[376, 376] caret=Rect.fromLTRB(108.0, 822.0, 110.0, 845.0)
+NATIVE_GROWTH light-compact-02-add-16ms frame=Rect.fromLTRB(60.0, 799.0, 336.0, 845.0) nativeHeight=46.0 line=23.0 contained=[true, true] ink=[376, 376] caret=Rect.fromLTRB(108.0, 822.0, 110.0, 845.0)
+NATIVE_GROWTH light-compact-03-add-settled frame=Rect.fromLTRB(60.0, 799.0, 336.0, 845.0) nativeHeight=46.0 line=23.0 contained=[true, true] ink=[376, 376] caret=Rect.fromLTRB(108.0, 822.0, 110.0, 845.0)
+NATIVE_GROWTH light-compact-06-delete-first frame=Rect.fromLTRB(60.0, 799.0, 336.0, 845.0) nativeHeight=23.0 line=23.0 contained=[true] ink=[376] caret=Rect.fromLTRB(108.0, 822.0, 110.0, 845.0)
+NATIVE_GROWTH light-compact-07-reverse-first frame=Rect.fromLTRB(60.0, 799.0, 336.0, 845.0) nativeHeight=46.0 line=23.0 contained=[true, true] ink=[376, 376] caret=Rect.fromLTRB(108.0, 822.0, 110.0, 845.0)
+NATIVE_GROWTH light-compact-09-real-ime-first-grow frame=Rect.fromLTRB(60.0, 539.0, 336.0, 585.0) nativeHeight=46.0 line=23.0 contained=[true, true] ink=[376, 376] caret=Rect.fromLTRB(108.0, 562.0, 110.0, 585.0)
+NATIVE_GROWTH light-expanded-00-one frame=Rect.fromLTRB(24.0, 142.0, 372.0, 174.0) nativeHeight=28.0 line=28.0 contained=[true] ink=[500] caret=Rect.fromLTRB(81.0, 142.0, 83.0, 170.0)
+EXPANDED_ONE light-expanded visual=48.0 native=28.0 actualLine=28.0
+NATIVE_GROWTH light-expanded-01-add-first frame=Rect.fromLTRB(24.0, 142.0, 372.0, 198.0) nativeHeight=56.0 line=28.0 contained=[true, true] ink=[500, 500] caret=Rect.fromLTRB(81.0, 170.0, 83.0, 198.0)
+NATIVE_GROWTH light-expanded-02-add-16ms frame=Rect.fromLTRB(24.0, 142.0, 372.0, 198.0) nativeHeight=56.0 line=28.0 contained=[true, true] ink=[500, 500] caret=Rect.fromLTRB(81.0, 170.0, 83.0, 198.0)
+NATIVE_GROWTH light-expanded-03-add-settled frame=Rect.fromLTRB(24.0, 142.0, 372.0, 198.0) nativeHeight=56.0 line=28.0 contained=[true, true] ink=[500, 500] caret=Rect.fromLTRB(81.0, 170.0, 83.0, 198.0)
+NATIVE_GROWTH light-expanded-04-third-first frame=Rect.fromLTRB(24.0, 142.0, 372.0, 226.0) nativeHeight=84.0 line=28.0 contained=[true, true, true] ink=[500, 500, 500] caret=Rect.fromLTRB(81.0, 198.0, 83.0, 226.0)
+NATIVE_GROWTH light-expanded-05-third-settled frame=Rect.fromLTRB(24.0, 142.0, 372.0, 226.0) nativeHeight=84.0 line=28.0 contained=[true, true, true] ink=[500, 500, 500] caret=Rect.fromLTRB(81.0, 198.0, 83.0, 226.0)
+NATIVE_GROWTH light-expanded-06-delete-first frame=Rect.fromLTRB(24.0, 142.0, 372.0, 226.0) nativeHeight=28.0 line=28.0 contained=[true] ink=[500] caret=Rect.fromLTRB(81.0, 142.0, 83.0, 170.0)
+NATIVE_GROWTH light-expanded-07-reverse-first frame=Rect.fromLTRB(24.0, 142.0, 372.0, 198.0) nativeHeight=56.0 line=28.0 contained=[true, true] ink=[500, 500] caret=Rect.fromLTRB(81.0, 170.0, 83.0, 198.0)
+NATIVE_GROWTH light-expanded-09-real-ime-first-grow frame=Rect.fromLTRB(24.0, 142.0, 372.0, 198.0) nativeHeight=56.0 line=28.0 contained=[true, true] ink=[500, 500] caret=Rect.fromLTRB(81.0, 170.0, 83.0, 198.0)
+00:11 +3: v0.3.12/tool/quality/offline_0312_sheet_keyboard_test.dart: 0312 actual keyboard borrows full sheet, then returns real detent and draft
+OFF0312_SHEET_NO_IME initial=0.58 focused=0.58
+00:12 +4: v0.3.12/tool/quality/offline_0312_sheet_keyboard_test.dart: 0312 actual keyboard borrows full sheet, then returns real detent and draft
+00:13 +4: v0.3.12/tool/quality/offline_0312_native_input_growth_actual_test.dart: real offline private native growth 396
+NATIVE_GROWTH light-private-00-one frame=Rect.fromLTRB(8.0, 808.0, 336.0, 856.0) nativeHeight=22.0 line=22.0 contained=[true] ink=[400] caret=Rect.fromLTRB(66.0, 821.0, 68.0, 843.0)
+NATIVE_GROWTH light-private-01-add-first frame=Rect.fromLTRB(8.0, 792.0, 336.0, 856.0) nativeHeight=44.0 line=22.0 contained=[true, true] ink=[400, 400] caret=Rect.fromLTRB(66.0, 824.0, 68.0, 846.0)
+NATIVE_GROWTH light-private-02-add-16ms frame=Rect.fromLTRB(8.0, 792.0, 336.0, 856.0) nativeHeight=44.0 line=22.0 contained=[true, true] ink=[400, 400] caret=Rect.fromLTRB(66.0, 824.0, 68.0, 846.0)
+NATIVE_GROWTH light-private-03-add-settled frame=Rect.fromLTRB(8.0, 792.0, 336.0, 856.0) nativeHeight=44.0 line=22.0 contained=[true, true] ink=[400, 400] caret=Rect.fromLTRB(66.0, 824.0, 68.0, 846.0)
+NATIVE_GROWTH light-private-06-delete-first frame=Rect.fromLTRB(8.0, 792.0, 336.0, 856.0) nativeHeight=22.0 line=22.0 contained=[true] ink=[400] caret=Rect.fromLTRB(66.0, 821.0, 68.0, 843.0)
+NATIVE_GROWTH light-private-07-reverse-first frame=Rect.fromLTRB(8.0, 792.0, 336.0, 856.0) nativeHeight=44.0 line=22.0 contained=[true, true] ink=[400, 400] caret=Rect.fromLTRB(66.0, 824.0, 68.0, 846.0)
+NATIVE_GROWTH light-private-09-real-ime-first-grow frame=Rect.fromLTRB(8.0, 532.0, 336.0, 596.0) nativeHeight=44.0 line=22.0 contained=[true, true] ink=[400, 400] caret=Rect.fromLTRB(66.0, 564.0, 68.0, 586.0)
+00:14 +5: v0.3.12/tool/quality/offline_0312_sheet_keyboard_test.dart: 0312 actual keyboard borrows full sheet, then returns real detent and draft
+OFF0312_SHEET_RETURN initial=0.58 returned=0.58 topDelta=0.0 focus=true sameController=true
+00:14 +6: v0.3.12/tool/quality/offline_0312_native_input_growth_actual_test.dart: real offline compact and expanded native growth 320/200
+NATIVE_GROWTH narrow-dark-compact-00-one frame=Rect.fromLTRB(60.0, 639.0, 260.0, 685.0) nativeHeight=46.0 line=46.0 contained=[true] ink=[1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-01-add-first frame=Rect.fromLTRB(60.0, 593.0, 260.0, 685.0) nativeHeight=92.0 line=46.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-02-add-16ms frame=Rect.fromLTRB(60.0, 593.0, 260.0, 685.0) nativeHeight=92.0 line=46.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-03-add-settled frame=Rect.fromLTRB(60.0, 593.0, 260.0, 685.0) nativeHeight=92.0 line=46.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-06-delete-first frame=Rect.fromLTRB(60.0, 593.0, 260.0, 685.0) nativeHeight=46.0 line=46.0 contained=[true] ink=[1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-07-reverse-first frame=Rect.fromLTRB(60.0, 593.0, 260.0, 685.0) nativeHeight=92.0 line=46.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(156.0, 639.0, 158.0, 685.0)
+NATIVE_GROWTH narrow-dark-compact-09-real-ime-first-grow frame=Rect.fromLTRB(60.0, 403.0, 260.0, 495.0) nativeHeight=92.0 line=46.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(156.0, 449.0, 158.0, 495.0)
+NATIVE_GROWTH narrow-dark-expanded-00-one frame=Rect.fromLTRB(24.0, 316.0, 296.0, 371.0) nativeHeight=55.0 line=55.0 contained=[true] ink=[2158] caret=Rect.fromLTRB(138.0, 316.0, 140.0, 371.0)
+EXPANDED_ONE narrow-dark-expanded visual=71.0 native=55.0 actualLine=55.0
+NATIVE_GROWTH narrow-dark-expanded-01-add-first frame=Rect.fromLTRB(24.0, 316.0, 296.0, 426.0) nativeHeight=110.0 line=55.0 contained=[true, true] ink=[2158, 2158] caret=Rect.fromLTRB(138.0, 371.0, 140.0, 426.0)
+NATIVE_GROWTH narrow-dark-expanded-02-add-16ms frame=Rect.fromLTRB(24.0, 316.0, 296.0, 426.0) nativeHeight=110.0 line=55.0 contained=[true, true] ink=[2158, 2158] caret=Rect.fromLTRB(138.0, 371.0, 140.0, 426.0)
+NATIVE_GROWTH narrow-dark-expanded-03-add-settled frame=Rect.fromLTRB(24.0, 316.0, 296.0, 426.0) nativeHeight=110.0 line=55.0 contained=[true, true] ink=[2158, 2158] caret=Rect.fromLTRB(138.0, 371.0, 140.0, 426.0)
+NATIVE_GROWTH narrow-dark-expanded-04-third-first frame=Rect.fromLTRB(24.0, 316.0, 296.0, 481.0) nativeHeight=165.0 line=55.0 contained=[true, true, true] ink=[2158, 2158, 2158] caret=Rect.fromLTRB(138.0, 426.0, 140.0, 481.0)
+NATIVE_GROWTH narrow-dark-expanded-05-third-settled frame=Rect.fromLTRB(24.0, 316.0, 296.0, 481.0) nativeHeight=165.0 line=55.0 contained=[true, true, true] ink=[2158, 2158, 2158] caret=Rect.fromLTRB(138.0, 426.0, 140.0, 481.0)
+NATIVE_GROWTH narrow-dark-expanded-06-delete-first frame=Rect.fromLTRB(24.0, 316.0, 296.0, 481.0) nativeHeight=55.0 line=55.0 contained=[true] ink=[2158] caret=Rect.fromLTRB(138.0, 316.0, 140.0, 371.0)
+NATIVE_GROWTH narrow-dark-expanded-07-reverse-first frame=Rect.fromLTRB(24.0, 316.0, 296.0, 426.0) nativeHeight=110.0 line=55.0 contained=[true, true] ink=[2158, 2158] caret=Rect.fromLTRB(138.0, 371.0, 140.0, 426.0)
+NATIVE_GROWTH narrow-dark-expanded-09-real-ime-first-grow frame=Rect.fromLTRB(24.0, 316.0, 296.0, 426.0) nativeHeight=110.0 line=55.0 contained=[true, true] ink=[2158, 2158] caret=Rect.fromLTRB(138.0, 371.0, 140.0, 426.0)
+00:16 +7: v0.3.12/tool/quality/offline_0312_sheet_keyboard_test.dart: 0312 explicit maximum and real manual drag win over keyboard return
+OFF0312_SHEET_MANUAL initial=0.58 manual=0.34000189520469526 after=0.34000189520469526
+00:16 +8: v0.3.12/tool/quality/offline_0312_native_input_growth_actual_test.dart: real offline private native growth 320/200
+NATIVE_GROWTH narrow-dark-private-00-one frame=Rect.fromLTRB(8.0, 631.0, 260.0, 696.0) nativeHeight=45.0 line=45.0 contained=[true] ink=[1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-01-add-first frame=Rect.fromLTRB(8.0, 586.0, 260.0, 696.0) nativeHeight=90.0 line=45.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-02-add-16ms frame=Rect.fromLTRB(8.0, 586.0, 260.0, 696.0) nativeHeight=90.0 line=45.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-03-add-settled frame=Rect.fromLTRB(8.0, 586.0, 260.0, 696.0) nativeHeight=90.0 line=45.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-06-delete-first frame=Rect.fromLTRB(8.0, 586.0, 260.0, 696.0) nativeHeight=45.0 line=45.0 contained=[true] ink=[1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-07-reverse-first frame=Rect.fromLTRB(8.0, 586.0, 260.0, 696.0) nativeHeight=90.0 line=45.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(114.0, 641.0, 116.0, 686.0)
+NATIVE_GROWTH narrow-dark-private-09-real-ime-first-grow frame=Rect.fromLTRB(8.0, 396.0, 260.0, 506.0) nativeHeight=90.0 line=45.0 contained=[true, true] ink=[1632, 1632] caret=Rect.fromLTRB(114.0, 451.0, 116.0, 496.0)
+00:17 +8: v0.3.12/tool/quality/offline_0312_sheet_keyboard_test.dart: 0312 reduced narrow 200 percent actual inset returns without changing native multiline draft
+OFF0312_SHEET_REDUCED initial=0.58 returned=0.58
+00:17 +9: v0.3.12/tool/quality/offline_0312_native_input_growth_actual_test.dart: real offline private native growth 320/200
+00:17 +10: All tests passed!

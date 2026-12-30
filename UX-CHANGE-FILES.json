@@ -1,0 +1,87 @@
+{
+  "baseline_source_zip_sha256": "cc42233e9d8866fd4cfeb7c7a5f96f1fb00fdba10b48bdc5b00378d205b6211a",
+  "baseline_canonical": "927aca2770db011898f0765eb91fd3af2fb9b3c7b763a74cfd97ee31cf1a2b66",
+  "baseline_files": 498,
+  "final_canonical": "0c490355611ded2503e3f2179a3ca2de1669fc36c54bcdb9881e18963f328288",
+  "final_files": 504,
+  "changed_or_added": {
+    "android/app/build.gradle.kts": {
+      "before": "c7a60d4c338fe2e206dcbe0379e8791e033caa0d23890793e3d78a3710d621b0",
+      "after": "db9486b134ae9daaa9e3761c40ac9edefabe59b1dfcca7c9c078676d3cc647e0"
+    },
+    "lib/compose_detail/post_detail_screen.dart": {
+      "before": "e71761dfca01e41e99ed6c9d4aea56d9a04b04ffa29cc92a0195778928f38d50",
+      "after": "3fd643c0cbf2282a5ae226b168cc93efefe582c6275b131ba7b77fcb28cf9aa9"
+    },
+    "lib/search_profile/search_page.dart": {
+      "before": "38866343948f859272220137d9b043c2f2b5b2b7fd532167797668192c8ce0f1",
+      "after": "f754003d30ebc5d37cd85a5808ba31bfc245777bc9d8084d73a6546f502cee0a"
+    },
+    "lib/settings/appearance_settings_page.dart": {
+      "before": "29a3d907da9b84a342456881c0ced396ae2f7a4b405b78cac39e5f2c29b90430",
+      "after": "573d55e4cf53972e6795f0e54e354a172c4cdc1348cfa374f92c67dbcfac814a"
+    },
+    "lib/settings/settings_ink_glyph.dart": {
+      "before": "44ea4410e9d8d95b290651d21e2bcc0ecf64d9c81015d58227c22c75d2edcdb1",
+      "after": "e509522f8d71e9814434ff6e32b5c25cc68b212d0e6136da444514918618b850"
+    },
+    "lib/settings/settings_privacy.dart": {
+      "before": "870ac65faf77cc99517bdb55495de2c7a7048a991bd84fa2ac086745c299588c",
+      "after": "7081b718e6b7cf0e59b3abb30aa2fbe4f3d1ea29cfb54f52a3428c410340f68c"
+    },
+    "lib/widgets/motion/page_return.dart": {
+      "before": "711dce708d781aa0b477bb6aa5cb78128c4d25bc79cc5e52f4af17054fd970a5",
+      "after": "618650662632cf79a2fe8d359952db8a9398c53ff07957b108026263bc25442c"
+    },
+    "lib/widgets/motion/scene_motion.dart": {
+      "before": "c8e6aa85e5ea2e2ae3bd815135dc9eee4458ce4d22285846365bb6b947fbe58c",
+      "after": "a4e4fada216684dbe233a6cbc17041a4ca106cc6dce2ef3179b23c6b9e2710c5"
+    },
+    "lib/widgets/x_image_viewer.dart": {
+      "before": "5ca0095f9a3e1d7a1e1919534f322623686ce92a42460162ac4b4e47cd19bdc4",
+      "after": "cccae11cbfa5cdc063d6f21957ff88ed427780a63828d22a08f26ce6e3d92ac9"
+    },
+    "pubspec.yaml": {
+      "before": "aab150fefba9534a7d2a848d5c62ca6d11dc285961275753d45b95c7384e715f",
+      "after": "4f090270fa549a660c96d6f1f321e39a9e3a75b64a79e9823d1b1eda37a1cd60"
+    },
+    "tool/quality/advanced_back_refresh_test.dart": {
+      "before": "7b0382ff2851e0a4fa0795b73f576f963da38e127ac0127a050a3cf13aebf2fa",
+      "after": "b7fe69bf0f6813e947989f078f4c5daf225c9b2832b64c41368c2e1b1868147f"
+    },
+    "tool/quality/experience_settings_entry_test.dart": {
+      "before": null,
+      "after": "e6c775c374d2be0ab32271b84173277e224308512189fa209e96c30509ec866e"
+    },
+    "tool/quality/offline0312_native_predictive_card_actual_test.dart": {
+      "before": "0e531339577379ec284057708939ad77d7a2eb109e0735ef23c7fe818263d8a6",
+      "after": "3973fea0503eecd8006dd34058cbeb8216c314e2705ba5c0fad232c713b5ba7e"
+    },
+    "tool/quality/offline0312_native_regrasp_actual_test.dart": {
+      "before": null,
+      "after": "d6ad865ee9848da68bb8f71ff6958504229ea14f3274e666077b49e58846876e"
+    },
+    "tool/quality/offline0312_settings_identity_fold_actual_test.dart": {
+      "before": null,
+      "after": "1aab032c52e729e2ba9ae1b68f0a6e5f305a35932e94e7641cb1cf28beccbe77"
+    },
+    "tool/quality/offline0312_settings_tg_grouped_actual_test.dart": {
+      "before": "9dc6ea45af47f170cd8ddc1e84c043e3e203a70b0bc2514cfd57b49478fef1ff",
+      "after": "2785ce70f1e3b5e41cd636559babe0ed6decddb8a8b069249a11c2b0132919cd"
+    },
+    "tool/quality/offline_0312_reply_reading_intent_test.dart": {
+      "before": null,
+      "after": "8d120628070bbf028eaa8e645533e7544afa973f0ef4bf3d29bd5cf4cb77949e"
+    },
+    "tool/quality/offline_explore_partition_actual_test.dart": {
+      "before": null,
+      "after": "8bbb8cff3f09e2a751c4d490a87eb1c0056f76f8e674318679a33643c3268792"
+    },
+    "tool/quality/offline_gallery_reselect_actual_test.dart": {
+      "before": null,
+      "after": "0586eb757d1bc0d098d0539a2d3c592c2f8755ad8ca76fa6dcac2f9fdaa97c0d"
+    }
+  },
+  "removed_files": [],
+  "scope": "App/test files compared to the delivered 0.3.12+21 baseline. Repository-level docs and the added standalone build helper are separate."
+}

@@ -8,10 +8,10 @@ android/local.properties
 android/.gradle/
 android/gradlew*
 android/gradle/wrapper/gradle-wrapper.jar
-# v0.3.3 canonical build includes Gradle wrapper, not temporary state.
-!v0.3.3/android/gradlew
-!v0.3.3/android/gradlew.bat
-!v0.3.3/android/gradle/wrapper/gradle-wrapper.jar
+# v0.3.12 canonical build includes Gradle wrapper, not temporary state.
+!v0.3.12/android/gradlew
+!v0.3.12/android/gradlew.bat
+!v0.3.12/android/gradle/wrapper/gradle-wrapper.jar
 /keys/
 *.jks
 *.keystore

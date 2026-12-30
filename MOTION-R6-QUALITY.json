@@ -1,0 +1,230 @@
+{
+  "canonical": "b090a93c047f539f8f51c4d179e8a0cee78ffc3479173e087110c8abfaff02e8",
+  "count": 417,
+  "source_copies": [
+    {
+      "name": "offline-0312-r6-freeze",
+      "source_canonical": "b090a93c047f539f8f51c4d179e8a0cee78ffc3479173e087110c8abfaff02e8",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    },
+    {
+      "name": "offline0312-r6-final-formal-qa",
+      "source_canonical": "b090a93c047f539f8f51c4d179e8a0cee78ffc3479173e087110c8abfaff02e8",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    },
+    {
+      "name": "offline0312-r6-final-actual-qa",
+      "source_canonical": "b090a93c047f539f8f51c4d179e8a0cee78ffc3479173e087110c8abfaff02e8",
+      "lock_sha256": "80d0598494d545c1d7cce209c13a8c4252f781d1f3f99b5279471e252c0de8b8"
+    }
+  ],
+  "runs": [
+    {
+      "name": "formal-first",
+      "exit": 0,
+      "log_sha256": "179966754fa58877e941a4a42992a2474513911b90058bad894716785b7cd727",
+      "failures": [],
+      "passed": 346,
+      "failed": 0,
+      "total": 346
+    },
+    {
+      "name": "actual-attachment-regression",
+      "exit": 0,
+      "log_sha256": "46a85fb0231a1bb3e15e8603b93370698baa974ad62fe1841d023bc993c80807",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-dm-privacy",
+      "exit": 0,
+      "log_sha256": "f759e59f78df5048cc29d6881aa4979a968ef691dd744c3fe460b9b8f10fba9f",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-a4",
+      "exit": 0,
+      "log_sha256": "cfae1fca81e95ed8d5f4c8c5a978ba81c5cb75aebccc141589c96fc208256372",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-identity",
+      "exit": 0,
+      "log_sha256": "dbbf130fc5b27661ee14fac2fb40da070314c2fbaf12d172b886d9945391ddac",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-mark-top",
+      "exit": 0,
+      "log_sha256": "df16ef1b2ec65be9370cae06719f9b9cb59bca7229dc4f5ba119c03c686f705f",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-metadata",
+      "exit": 0,
+      "log_sha256": "9a255abc9d129198e0e78f18933f03dbded78b9efa5b01bb2fc495006583907a",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-feed-reactions",
+      "exit": 0,
+      "log_sha256": "ea034b751b1e9932e391985f91e28b2a3ab7a13a562c3aa8a4ce336ad942c68f",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-feed-return-shared",
+      "exit": 0,
+      "log_sha256": "a0d8b61e41547552e8ba6c42f12e19a83814af81244d7b84499aab9981fbb642",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-feed-reveal",
+      "exit": 0,
+      "log_sha256": "b3fe98bf7605fa5c450a5243eb9338f847c1f90a53b70abbd482772c8f6397df",
+      "failures": [],
+      "passed": 3,
+      "failed": 0,
+      "total": 3
+    },
+    {
+      "name": "actual-feed-surface",
+      "exit": 0,
+      "log_sha256": "1b84a8fa41d7f9a535a5bd4040c8aa58f3296569835a8081fe0c20f3c0114478",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "actual-gif-early",
+      "exit": 0,
+      "log_sha256": "c27596f1cb3613ad9eb280cf18dae0784b3b493d3143aba0e0b71af1f5ae66e9",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-gif-index-revoke",
+      "exit": 0,
+      "log_sha256": "11505486b89b8e9a11ec0314bdd2e9c41f0b62c637e211f65a3e96db40a6ce26",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-gif-multiple",
+      "exit": 0,
+      "log_sha256": "2e42646bff0c14b91b4c47c99c574123e9b06d8d9701804bb4bcdb29bcea5c48",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-flight-paper",
+      "exit": 0,
+      "log_sha256": "e24851c327446c7fbd1082901efdc9c84ae8c6f645cb023937eae20c0c35fe0f",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-flight-paper-revoke",
+      "exit": 0,
+      "log_sha256": "883db5018b99e50c77f08eba593377270d7ce8a0e3107a01ab1efc27833303fe",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-media-latency",
+      "exit": 0,
+      "log_sha256": "a3c395c93a3a65a36cbc96d793c5aeec7f3e21eaa380a215a55bddec801f7507",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-primary",
+      "exit": 0,
+      "log_sha256": "3d10276bed4421887d9b18c446bf2e97d71b32d4dce72dc4ad1e00c02857ecbe",
+      "failures": [],
+      "passed": 148,
+      "failed": 0,
+      "total": 148
+    },
+    {
+      "name": "actual-refresh-header",
+      "exit": 0,
+      "log_sha256": "297461f56f5a7d1cc1dbe8813d78f65a98deae7624a366eb347a88f2e9a090bd",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-refresh-seam",
+      "exit": 0,
+      "log_sha256": "dc48433ede6706198917fcfc3e13d2e85278097b5320716c4e5a6602e0b9b1fc",
+      "failures": [],
+      "passed": 1,
+      "failed": 0,
+      "total": 1
+    },
+    {
+      "name": "actual-viewer-hit",
+      "exit": 0,
+      "log_sha256": "5497ee1c43b549864b9455cd26b510b0b2f17ff7e7234390669355faa58a8259",
+      "failures": [],
+      "passed": 4,
+      "failed": 0,
+      "total": 4
+    },
+    {
+      "name": "actual-wave",
+      "exit": 0,
+      "log_sha256": "28efe495674cb444f7c7636a66a37cca26fddfc4f828d9bff376b7b28892faa6",
+      "failures": [],
+      "passed": 2,
+      "failed": 0,
+      "total": 2
+    },
+    {
+      "name": "workflow-analyze",
+      "exit": 0,
+      "log_sha256": "436dcf48e17f4e9ca180e1739e9013f7c3933c3bf5068d8267bd4e6e67814aff",
+      "failures": []
+    }
+  ],
+  "actual_unique_files": 89,
+  "actual_passed": 196,
+  "actual_failed": 0
+}

@@ -1,0 +1,10 @@
+00:00 +0: loading v0.3.12/tool/quality/offline0312_native_predictive_card_actual_test.dart
+00:00 +0: v0.3.12/tool/quality/offline0312_native_predictive_card_actual_test.dart: actual Android predictive card settings appearance 396-dark
+00:05 +1: v0.3.12/tool/quality/offline0312_native_predictive_card_actual_test.dart: actual Android predictive card settings appearance 396-dark
+00:07 +2: v0.3.12/tool/quality/offline0312_native_predictive_card_actual_test.dart: actual Android predictive card settings appearance 396-dark
+00:08 +3: v0.3.12/tool/quality/offline0312_native_predictive_card_actual_test.dart: actual Android predictive card settings appearance 320-200-light
+00:11 +4: v0.3.12/tool/quality/offline_route_video_guard_actual_test.dart: actual video body detail preserves independent clock, decoder, fullscreen and real reading anchor
+00:12 +5: v0.3.12/tool/quality/offline_route_video_guard_actual_test.dart: actual video body detail preserves independent clock, decoder, fullscreen and real reading anchor
+00:14 +6: v0.3.12/tool/quality/offline_route_video_guard_actual_test.dart: actual video body detail preserves independent clock, decoder, fullscreen and real reading anchor
+R5 VIDEO ROUTE guard detail=260/220 fullscreen=220/180 sameState=true sameController=true sameElement=true pixels=36.66666666666663 samples=[36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663, 36.66666666666663] sameDriver=1 trace=[initialize, mute:true, play]
+00:18 +7: All tests passed!
